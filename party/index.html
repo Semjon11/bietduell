@@ -108,6 +108,7 @@ h1 span{color:var(--gold)}
 <script src="decoys.js"></script>
 <script src="spicy.js"></script>
 <script src="more.js"></script>
+<script src="custom.js"></script>
 <script>
 "use strict";
 /* ====== Grundlagen ====== */
@@ -186,6 +187,7 @@ function home() {
     <div class="players">${players.map((p, i) => `<span class="pchip">${esc(p)}<button onclick="delPlayer(${i})" aria-label="${esc(p)} entfernen">✕</button></span>`).join("") || `<span class="note">Noch niemand – füg zuerst alle hinzu.</span>`}</div>
     <form class="add" onsubmit="addPlayer();return false"><input id="pname" maxlength="16" placeholder="Name eingeben" autocomplete="off"><button>＋</button></form>
   </div>
+  ${(r => r.length ? `<div class="lbl" style="margin:0 0 8px"><span>⚡ Zuletzt gespielt</span></div><div class="packs" style="margin-bottom:16px">${r.map(id => `<button class="pack" onclick="setup('${id}')">${game(id).emoji} ${game(id).name}</button>`).join("")}</div>` : "")(store.get("recent", []).filter(id => game(id)))}
   <div class="games">${GAMES.map(g => {
     const n = g.packs ? g.packs().reduce((s, p) => s + packCount(p), 0) : 0;
     return `<button class="tile" style="${grad(g)}" onclick="setup('${g.id}')"><span class="e">${g.emoji}</span><span><b>${g.name}</b><small>${g.desc}</small>
@@ -209,10 +211,11 @@ function setup(id) {
   const n = players.length;
   if (id === "imposter") {
     const maxImp = Math.max(1, Math.floor((n - 1) / 2));
-    extra = seg("imp", "Anzahl Imposter", Array.from({ length: Math.min(maxImp, 5) }, (_, i) => [i + 1, String(i + 1)]), 1)
+    extra = seg("imp", "Anzahl Imposter", [...Array.from({ length: Math.min(maxImp, 5) }, (_, i) => [i + 1, String(i + 1)]), ["rnd", "🎲 Geheim"]], 1)
+      + `<p class="note" style="margin:6px 0 0">🎲 Geheim: Niemand weiß, wie viele Imposter es gibt – manchmal sogar keinen einzigen 😈</p>`
       + seg("hint", "Hinweis für Imposter", [[true, "Mit Hinweis"], [false, "Ohne (schwer)"]], true)
       + seg("time", "Diskussionszeit", [[0, "Ohne"], [120, "2 min"], [180, "3 min"], [300, "5 min"]], 180);
-    if (S.opts.imp > maxImp) S.opts.imp = maxImp;
+    if (S.opts.imp !== "rnd" && S.opts.imp > maxImp) S.opts.imp = maxImp;
   }
   if (id === "film") extra = seg("level", "Schwierigkeit", [[1, "😊 Leicht"], [2, "😎 Mittel"], [3, "🔥 Schwer"], [4, "💀 Extrem"]], 1)
     + `<p class="note" style="margin:6px 0 0">Leicht: Filme, die jede:r kennt, mit den bekanntesten Szenen. Mittel: mehr Filme, ähnliche Antworten. Schwer: auch Klassiker und seltenere Szenen. Extrem: nur ein stark vergrößerter Ausschnitt, 10 Sekunden Zeit, kein Tipp.</p>`
@@ -237,7 +240,13 @@ function setup(id) {
     <div class="packs">${g.packs().map(p => { const k = p.id + (p.kind || ""); return `<button class="pack ${S.sel.has(k) ? "sel" : ""}" data-k="${k}" onclick="togglePack(this)">${p.emoji} ${esc(p.name)} <small>${packCount(p)}</small></button>`; }).join("")}</div>` : "";
   view(`<div class="top"><button class="back" onclick="home()">←</button><h1>${g.emoji} ${g.name}</h1></div>
     <div class="box"><p class="note" style="margin-top:0">${HOWTO[id]}</p>${extra}${packs}
+    ${WORD_GAMES.includes(id) ? customBox() : ""}
     <button class="go" onclick="startGame()">Los geht's</button></div>`);
+}
+function customBox() {
+  const own = customLoad();
+  return `<div class="lbl"><span>⭐ Eigene Kategorien</span></div><div class="packs">${own.map(c => `<button class="pack" onclick="customEditor('${c.id}')">${c.emoji} ${esc(c.name)} ✎</button>`).join("")}<button class="pack" style="border-style:dashed" onclick="customEditor()">＋ Neue Kategorie</button></div>
+    <p class="note" style="margin:6px 0 0">Eigene Begriffe – z. B. Insider aus eurer Klasse. Teilbar per Link.</p>`;
 }
 function setOpt(k, v, el) { S.opts[k] = v; [...el.parentNode.children].forEach(b => b.classList.toggle("on", b === el)); }
 function togglePack(el) { const k = el.dataset.k; S.sel.has(k) ? S.sel.delete(k) : S.sel.add(k); el.classList.toggle("sel"); }
@@ -264,13 +273,21 @@ const HOWTO = {
 };
 
 /* Karten ziehen ohne Wiederholung (bis alles einmal dran war) */
-function makeDeck(items) { let d = shuffle(items), i = 0; return () => { if (i >= d.length) { d = shuffle(items); i = 0; } return d[i++]; }; }
+function makeDeck(items, key = S.id) {
+  const k = x => typeof x === "string" ? x : x && typeof x === "object" ? (x.t || x.w || x.q || JSON.stringify(x)) : String(x);
+  const used = new Set(key ? store.get("used_" + key, []) : []);
+  let fresh = items.filter(x => !used.has(k(x)));
+  if (fresh.length < Math.min(5, items.length)) { used.clear(); fresh = items; }
+  let d = shuffle(fresh), i = 0;
+  return () => { if (i >= d.length) { used.clear(); d = shuffle(items); i = 0; } const x = d[i++];
+    if (key) { used.add(k(x)); store.set("used_" + key, [...used].slice(-4000)); } return x; };
+}
 function selectedPacks() { return game(S.id).packs().filter(p => S.sel.has(p.id + (p.kind || ""))); }
 
 function startGame() {
   const g = game(S.id);
   if (g.packs && !S.sel.size) { alert("Wähl mindestens eine Kategorie aus."); return; }
-  store.set("opt_" + S.id, S.opts); if (g.packs) store.set("sel_" + S.id, [...S.sel]);
+  store.set("recent", [S.id, ...store.get("recent", []).filter(x => x !== S.id)].slice(0, 4)); store.set("opt_" + S.id, S.opts); if (g.packs) store.set("sel_" + S.id, [...S.sel]);
   ({ imposter: impStart, schaetz: schStart, bombe: bombStart, erklaeren: erkStart, eher: cardStart, nie: cardStart, tenten: cardStart, wop: wopStart, film: filmStart, stirn: stirnStart, mal: malStart, gleich: gleichStart, slf: slfStart, lachen: lachStart, finger: fingerStart, werwolf: wwStart })[S.id]();
 }
 const topBar = (title, back = "quit()") => `<div class="top"><button class="back" onclick="${back}">✕</button><h1>${title}</h1></div>`;
@@ -291,7 +308,9 @@ function impStart() {
   let fresh = pool.filter(x => !used.has(x.w)); if (!fresh.length) { fresh = pool; used.clear(); }
   const pick = rnd(fresh); used.add(pick.w); store.set("imp_used", [...used].slice(-400));
   const order = shuffle(players.map((_, i) => i));
-  S.word = pick; S.imp = new Set(order.slice(0, S.opts.imp)); S.idx = 0; S.order = players.map((_, i) => i);
+  const maxImp = Math.max(1, Math.floor((players.length - 1) / 2));
+  const cnt = S.opts.imp === "rnd" ? (Math.random() < .12 ? 0 : 1 + Math.floor(Math.random() * maxImp)) : Math.min(S.opts.imp, maxImp);
+  S.word = pick; S.imp = new Set(order.slice(0, cnt)); S.idx = 0; S.order = players.map((_, i) => i);
   impHand();
 }
 function impHand() {
@@ -303,7 +322,7 @@ function impShow() {
   view(`${topBar("🕵️ Imposter")}<div class="stage">
     <div class="card${imp ? " keep" : ""}" style="${imp ? "background:linear-gradient(135deg,#e11d48,#4c0519)" : grad(game("imposter"))}">
       ${imp ? `<div class="k">Psst …</div><div class="t">Du bist der IMPOSTER 🤫</div>
-        <div class="h">Kategorie: ${esc(w.cat)}${S.opts.hint ? `<br>Hinweis: <b>${esc(w.h)}</b>` : ""}</div>${S.opts.imp > 1 ? `<div class="h">Es gibt ${S.opts.imp} Imposter.</div>` : ""}`
+        <div class="h">Kategorie: ${esc(w.cat)}${S.opts.hint && w.h ? `<br>Hinweis: <b>${esc(w.h)}</b>` : ""}</div>${S.opts.imp === "rnd" ? `<div class="h">Wie viele Imposter es gibt, bleibt geheim 😈</div>` : S.imp.size > 1 ? `<div class="h">Es gibt ${S.imp.size} Imposter.</div>` : ""}`
       : `<div class="k">${w.e} ${esc(w.cat)}</div><div class="t">${esc(w.w)}</div><div class="h">Merk dir das Wort – nicht verraten!</div>`}
     </div><button class="go" onclick="S.idx++;impHand()">Verstecken & weitergeben</button></div>`);
 }
@@ -324,7 +343,7 @@ function impReveal() {
   if (!confirm("Wirklich auflösen? Habt ihr abgestimmt?")) return;
   stopTimers(); S.done = true; const names = [...S.imp].map(i => esc(players[i])).join(" & ");
   view(`${topBar("🕵️ Imposter")}<div class="stage">
-    <div class="card keep" style="background:linear-gradient(135deg,#e11d48,#4c0519)"><div class="k">${S.imp.size > 1 ? "Die Imposter waren" : "Der Imposter war"}</div><div class="t">${names}</div>
+    <div class="card keep" style="background:linear-gradient(135deg,#e11d48,#4c0519)"><div class="k">${S.imp.size === 0 ? "Überraschung!" : S.imp.size > 1 ? "Die Imposter waren" : "Der Imposter war"}</div><div class="t">${S.imp.size === 0 ? "Es gab KEINEN Imposter 😈" : names}</div>
       <div class="h">Das Wort war: <b>${esc(S.word.w)}</b> (${esc(S.word.cat)})</div></div>
     <p class="note">Wurde der Imposter erwischt? Dann darf er noch einmal das Wort raten – stimmt's, gewinnt er trotzdem!</p>
     <button class="go" onclick="impStart()">Neue Runde</button><button class="alt" onclick="home()">Anderes Spiel</button></div>`);
@@ -474,7 +493,7 @@ function wopStart() {
   const ps = selectedPacks();
   const w = ps.filter(p => p.kind === "w").flatMap(p => p.items), pf = ps.filter(p => p.kind === "p").flatMap(p => p.items);
   if (!w.length || !pf.length) { alert("Wähl mindestens eine Wahrheits- und eine Pflicht-Kategorie aus."); return setup("wop"); }
-  S.w = makeDeck(w); S.p = makeDeck(pf); S.who = makeDeck(players.map((_, i) => i)); S.done = true; wopTurn();
+  S.w = makeDeck(w); S.p = makeDeck(pf); S.who = makeDeck(players.map((_, i) => i), null); S.done = true; wopTurn();
 }
 function wopTurn() {
   S.cur = S.who();
@@ -585,6 +604,7 @@ function wwScript(step) {
 }
 
 home();
+customImportFromLink();
 </script>
 </body>
 </html>

@@ -105,3 +105,5 @@ body.ingame .score li.win .d{color:#6b6390}
 body.ingame .sparkle{position:fixed;color:#fff;opacity:.7;pointer-events:none;z-index:0;animation:twinkle 2.4s ease-in-out infinite}
 @keyframes twinkle{50%{opacity:.15;transform:scale(.7) rotate(20deg)}}
 body.ingame .card:not(.keep) .t{font-size:clamp(30px,9vw,44px);line-height:1.08}
+textarea{font:inherit;width:100%;padding:12px;border-radius:14px;border:1px solid var(--line);background:rgba(10,8,28,.6);color:var(--txt);resize:vertical;-webkit-user-select:text;user-select:text}
+textarea:focus{outline:none;border-color:#a78bfa;box-shadow:0 0 0 3px rgba(167,139,250,.25)}

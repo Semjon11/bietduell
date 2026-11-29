@@ -97,7 +97,7 @@ h1 span{color:var(--gold)}
 .finger .dot.lose{opacity:.12}
 .ans{font-size:46px;font-weight:900;color:var(--gold)}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Lilita+One&family=Caveat:wght@600;700&display=swap">
 <link rel="stylesheet" href="../theme.css">
 </head>
 <body>
@@ -117,7 +117,17 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 const store = { get(k, d) { try { const v = localStorage.getItem("pz_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem("pz_" + k, JSON.stringify(v)); } catch {} } };
-const view = html => { $("#app").innerHTML = html; window.scrollTo(0, 0); };
+const view = html => { $("#app").innerHTML = html; window.scrollTo(0, 0); paint(); };
+/* Spielfarbe füllt im Spiel den ganzen Bildschirm (wie ein eigener Raum pro Spiel) */
+function paint() {
+  const g = S && S.id && typeof game === "function" && game(S.id), b = document.body;
+  b.querySelectorAll(".sparkle").forEach(e => e.remove());
+  if (!g || !g.col) { b.classList.remove("ingame"); return; }
+  const [c1, c2] = g.col.split(",");
+  b.classList.add("ingame"); b.style.setProperty("--g1", `linear-gradient(160deg,${c1},${c2})`); b.style.setProperty("--g2", c2);
+  [[8, 14], [88, 9], [92, 62], [5, 78], [50, 92]].forEach(([x, y], i) => { const s = document.createElement("span"); s.className = "sparkle"; s.textContent = "✦";
+    s.style.cssText = `left:${x}%;top:${y}%;font-size:${12 + i * 4}px;animation-delay:${i * .4}s`; b.appendChild(s); });
+}
 let players = store.get("players", []);
 let sound = store.get("sound", true);
 let S = {}; // Zustand des laufenden Spiels
@@ -179,7 +189,7 @@ function home() {
   <div class="games">${GAMES.map(g => {
     const n = g.packs ? g.packs().reduce((s, p) => s + packCount(p), 0) : 0;
     return `<button class="tile" style="${grad(g)}" onclick="setup('${g.id}')"><span class="e">${g.emoji}</span><span><b>${g.name}</b><small>${g.desc}</small>
-      ${g.packs ? `<span class="free">${g.packs().length} Kategorien · ${n} ${g.id === "imposter" || g.id === "erklaeren" ? "Begriffe" : "Karten"}</span>` : `<span class="free">ab ${g.min} Personen</span>`}</span></button>`; }).join("")}</div>`);
+      ${g.packs ? `<span class="free">${n} ${["imposter","erklaeren","stirn","mal"].includes(g.id) ? "Begriffe" : "Karten"}</span>` : `<span class="free">${g.min ? "ab " + g.min + " Pers." : "alle"}</span>`}</span></button>`; }).join("")}</div>`);
 }
 function addPlayer() { const i = $("#pname"), n = i.value.trim(); if (!n) return;
   if (players.some(p => p.toLowerCase() === n.toLowerCase())) { i.value = ""; return; }
@@ -291,7 +301,7 @@ function impHand() {
 function impShow() {
   const imp = S.imp.has(S.order[S.idx]), w = S.word;
   view(`${topBar("🕵️ Imposter")}<div class="stage">
-    <div class="card" style="${imp ? "background:linear-gradient(135deg,#e11d48,#4c0519)" : grad(game("imposter"))}">
+    <div class="card${imp ? " keep" : ""}" style="${imp ? "background:linear-gradient(135deg,#e11d48,#4c0519)" : grad(game("imposter"))}">
       ${imp ? `<div class="k">Psst …</div><div class="t">Du bist der IMPOSTER 🤫</div>
         <div class="h">Kategorie: ${esc(w.cat)}${S.opts.hint ? `<br>Hinweis: <b>${esc(w.h)}</b>` : ""}</div>${S.opts.imp > 1 ? `<div class="h">Es gibt ${S.opts.imp} Imposter.</div>` : ""}`
       : `<div class="k">${w.e} ${esc(w.cat)}</div><div class="t">${esc(w.w)}</div><div class="h">Merk dir das Wort – nicht verraten!</div>`}
@@ -314,7 +324,7 @@ function impReveal() {
   if (!confirm("Wirklich auflösen? Habt ihr abgestimmt?")) return;
   stopTimers(); S.done = true; const names = [...S.imp].map(i => esc(players[i])).join(" & ");
   view(`${topBar("🕵️ Imposter")}<div class="stage">
-    <div class="card" style="background:linear-gradient(135deg,#e11d48,#4c0519)"><div class="k">${S.imp.size > 1 ? "Die Imposter waren" : "Der Imposter war"}</div><div class="t">${names}</div>
+    <div class="card keep" style="background:linear-gradient(135deg,#e11d48,#4c0519)"><div class="k">${S.imp.size > 1 ? "Die Imposter waren" : "Der Imposter war"}</div><div class="t">${names}</div>
       <div class="h">Das Wort war: <b>${esc(S.word.w)}</b> (${esc(S.word.cat)})</div></div>
     <p class="note">Wurde der Imposter erwischt? Dann darf er noch einmal das Wort raten – stimmt's, gewinnt er trotzdem!</p>
     <button class="go" onclick="impStart()">Neue Runde</button><button class="alt" onclick="home()">Anderes Spiel</button></div>`);
@@ -430,7 +440,7 @@ function erkGo() {
 function erkCard() {
   const t = S.teams[S.turn % 2];
   view(`<div class="stage"><div class="timer" id="tm">${S.left}</div>
-    <div class="card" style="background:linear-gradient(135deg,${t.c},#1e1b33)"><div class="k">${esc(S.cur.cat)}</div><div class="t">${esc(S.cur.w)}</div></div>
+    <div class="card keep" style="background:linear-gradient(135deg,${t.c},#1e1b33)"><div class="k">${esc(S.cur.cat)}</div><div class="t">${esc(S.cur.w)}</div></div>
     <div class="btns"><button class="no" onclick="erkHit(false)">Überspringen</button><button class="yes" onclick="erkHit(true)">Erraten ✓</button></div>
     <p class="cnt">${S.got.length} erraten</p></div>`);
 }
@@ -476,7 +486,7 @@ function wopTurn() {
 function wopCard(k) {
   const t = k === "w" ? S.w() : S.p();
   view(`${topBar("🎭 Wahrheit oder Pflicht", "home()")}<div class="stage"><div class="hand"><b>${esc(players[S.cur])}</b></div>
-    <div class="card" style="background:linear-gradient(135deg,${k === "w" ? "#38c6ff,#1d4ed8" : "#ff5d8f,#be123c"})"><div class="k">${k === "w" ? "Wahrheit" : "Pflicht"}</div><div class="t">${esc(t)}</div></div>
+    <div class="card keep" style="background:linear-gradient(135deg,${k === "w" ? "#38c6ff,#1d4ed8" : "#ff5d8f,#be123c"})"><div class="k">${k === "w" ? "Wahrheit" : "Pflicht"}</div><div class="t">${esc(t)}</div></div>
     <button class="go" onclick="wopTurn()">Nächste Person</button><button class="alt" onclick="wopCard('${k}')">Andere Karte ↻</button></div>`);
 }
 
@@ -550,7 +560,7 @@ function wwHand() {
 }
 function wwShow() {
   const r = ROLES.find(x => x.id === S.role[S.order[S.idx]]);
-  view(`${topBar("🐺 Werwolf")}<div class="stage"><div class="card" style="background:linear-gradient(135deg,${r.id === "wolf" ? "#7f1d1d,#1c1917" : "#334155,#0f172a"})">
+  view(`${topBar("🐺 Werwolf")}<div class="stage"><div class="card keep" style="background:linear-gradient(135deg,${r.id === "wolf" ? "#7f1d1d,#1c1917" : "#334155,#0f172a"})">
     <div class="role">${r.e}</div><div class="k">Deine Rolle</div><div class="t">${r.n}</div><div class="h">${r.d}</div></div>
     <button class="go" onclick="S.idx++;wwHand()">Verstecken & weitergeben</button></div>`);
 }

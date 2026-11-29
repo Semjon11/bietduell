@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ärger-Rennen</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0c0a1d">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#0c0a1d;--card:#1e1b33;--card2:#29254a;--txt:#f5f3ff;--mut:#b3acd9;--gold:#ffd23f;--pc:#ef4444;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{margin:0;color:var(--txt);font-family:system-ui,"Segoe UI",Roboto,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 16px;background:var(--card2);color:var(--txt);font-weight:700;transition:transform .08s,filter .15s}
+button:active:not(:disabled){transform:scale(.96)}
+button:disabled{opacity:.35}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input[type=text]{font:inherit;padding:11px 12px;border-radius:12px;border:1px solid #3c3766;background:#151229;color:var(--txt);width:100%;min-width:0;-webkit-user-select:text;user-select:text}
+.wrap{max-width:640px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.top h1{flex:1;margin:0;font-size:24px;line-height:1.1}
+.top h1 small{display:block;font-size:12px;font-weight:500;color:var(--mut);letter-spacing:0;margin-top:2px}
+.back{padding:8px 12px;font-size:15px}
+.box{background:var(--card);border-radius:18px;padding:16px;margin-bottom:14px}
+.go{width:100%;font-size:20px;padding:16px;margin-top:14px;background:linear-gradient(135deg,var(--gold),#ff9f1c);color:#241a00}
+.alt{width:100%;margin-top:10px}
+.sub{color:var(--mut);margin:0 0 12px;line-height:1.45;font-size:14px}
+.seg{display:flex;gap:6px}.seg button{flex:1}
+.seg .on{background:linear-gradient(135deg,#ffd23f,#ff9f1c);color:#241a00}
+.prow{display:flex;align-items:center;gap:10px;margin-top:10px}
+.dot{flex:none;width:26px;height:26px;border-radius:50%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.3),inset 0 2px 0 rgba(255,255,255,.4)}
+.bot{flex:none;display:flex;align-items:center;gap:6px;font-size:14px;color:var(--mut);font-weight:600}
+.bot input{width:20px;height:20px;accent-color:var(--gold)}
+.hidden{display:none!important}
+/* Zug-Banner */
+.banner{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:16px;margin-bottom:10px;background:var(--pc);color:#fff;
+  box-shadow:0 8px 24px color-mix(in srgb,var(--pc) 45%,transparent);transition:background .3s}
+.banner b{font-size:19px;font-weight:800;display:block;line-height:1.15;text-shadow:0 1px 2px rgba(0,0,0,.3)}
+.banner span{font-size:13px;opacity:.95;display:block}
+.banner .bd{width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.3);border:3px solid #fff;flex:none}
+.banner .bt{flex:1;min-width:0}
+/* Brett */
+.boardWrap{position:relative;width:100%;max-width:560px;margin:0 auto}
+svg#board{width:100%;height:auto;display:block;touch-action:manipulation}
+.piece{transition:transform .15s ease-out;cursor:default}
+.piece.can{cursor:pointer}
+.piece .ring{opacity:0;fill:none;stroke:#fff;stroke-width:.07}
+.piece.can .ring{opacity:1;animation:pulse 1s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.22);opacity:.4}}
+.piece.can .body{animation:hop 1s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0)}50%{transform:translateY(-.08px)}}
+/* Würfelbereich */
+.ctrl{display:flex;align-items:center;gap:16px;margin-top:12px}
+.hint{flex:1;font-size:15px;color:var(--mut);line-height:1.35;min-height:42px}
+.hint b{color:var(--txt)}
+.tries{display:block;font-size:13px;margin-top:2px}
+.scene{width:92px;height:92px;perspective:420px;flex:none;cursor:pointer;border-radius:20px;outline-offset:6px}
+.scene.ready{animation:nudge 1.4s ease-in-out infinite}
+@keyframes nudge{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.scene.off{cursor:default;opacity:.85}
+.cube{width:72px;height:72px;margin:10px;position:relative;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.2,.8,.25,1)}
+.face{position:absolute;inset:0;border-radius:14px;background:linear-gradient(145deg,#ffffff,#e4e0f5);border:2px solid #d4cfe9;
+  display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:9px;box-shadow:inset 0 0 12px rgba(80,60,140,.25)}
+.face i{width:13px;height:13px;border-radius:50%;background:#1d1838;place-self:center;box-shadow:inset 0 2px 2px rgba(0,0,0,.5)}
+.f1{transform:translateZ(36px)}.f6{transform:rotateY(180deg) translateZ(36px)}
+.f3{transform:rotateY(90deg) translateZ(36px)}.f4{transform:rotateY(-90deg) translateZ(36px)}
+.f2{transform:rotateX(90deg) translateZ(36px)}.f5{transform:rotateX(-90deg) translateZ(36px)}
+.f1 i{background:var(--pc)}
+.row2{display:flex;gap:10px;margin-top:14px}.row2 button{flex:1;margin:0}
+.toast{position:fixed;left:50%;top:18px;transform:translateX(-50%) translateY(-120px);background:#fff;color:#1d1838;font-weight:800;padding:10px 18px;border-radius:999px;
+  box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .3s;z-index:20;max-width:90vw;text-align:center}
+.toast.show{transform:translateX(-50%) translateY(0)}
+/* Sieg */
+.win{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(8,6,20,.82);padding:20px;overflow:hidden}
+.win .box{position:relative;z-index:2;text-align:center;max-width:380px;width:100%;animation:pop .4s ease-out}
+.win .trophy{font-size:64px}
+.win h2{margin:6px 0;font-size:28px}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+.conf{position:absolute;top:-20px;width:10px;height:16px;z-index:1;animation:fall linear infinite;border-radius:2px}
+@keyframes fall{0%{transform:translateY(-20px) rotate(0)}100%{transform:translateY(110vh) rotate(720deg)}}
+.rank{list-style:none;padding:0;margin:12px 0 0;text-align:left}
+.rank li{display:flex;align-items:center;gap:10px;padding:6px 0;font-weight:600}
+.rank li small{margin-left:auto;color:var(--mut)}
+@media (max-width:380px){.scene{width:84px;height:84px}.cube{width:64px;height:64px;margin:10px}
+  .f1{transform:translateZ(32px)}.f6{transform:rotateY(180deg) translateZ(32px)}.f3{transform:rotateY(90deg) translateZ(32px)}.f4{transform:rotateY(-90deg) translateZ(32px)}
+  .f2{transform:rotateX(90deg) translateZ(32px)}.f5{transform:rotateX(-90deg) translateZ(32px)}.face{padding:8px}.face i{width:11px;height:11px}}
+@media (prefers-reduced-motion:reduce){.cube{transition:none}}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Lilita+One&family=Caveat:wght@600;700&display=swap">
+<link rel="stylesheet" href="../theme.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><button class="back" onclick="location.href='./'">←</button><h1><span>Ärger-Rennen</span><small>nach den Regeln von „Mensch ärgere dich nicht“</small></h1></div>
+
+  <!-- Einstellungen -->
+  <section id="setup" class="hidden">
+    <div class="box">
+      <p class="sub">Ein Handy, 2–4 Personen: Reihum würfeln und das Handy weitergeben. Wer zuerst alle vier Figuren ins Ziel bringt, gewinnt.</p>
+      <p class="sub" style="margin:4px 0 8px;font-weight:700;color:var(--txt)">Wie viele spielen mit?</p>
+      <div class="seg" id="count">
+        <button data-n="2">2</button><button data-n="3">3</button><button data-n="4">4</button>
+      </div>
+      <div id="prows"></div>
+      <button class="go" id="start">Los geht’s!</button>
+    </div>
+    <div class="box">
+      <p class="sub" style="margin:0"><b style="color:var(--txt)">Regeln kurz:</b> Mit einer 6 kommt eine Figur aufs Startfeld, und nach jeder 6 darfst du nochmal würfeln. Sind alle Figuren daheim, hast du drei Versuche für eine 6. Landest du auf einer fremden Figur, muss sie zurück nach Hause. Ins Ziel geht’s nur mit passender Augenzahl, und im Ziel wird nicht übersprungen.</p>
+    </div>
+  </section>
+
+  <!-- Spiel -->
+  <section id="game" class="hidden">
+    <div class="banner" id="banner"><div class="bd"></div><div class="bt"><b id="bname">–</b><span id="bsub">ist dran</span></div></div>
+    <div class="boardWrap"><svg id="board" viewBox="0 0 11 11" aria-label="Spielbrett"></svg></div>
+    <div class="ctrl">
+      <div class="hint" id="hint"></div>
+      <div class="scene" id="die" role="button" tabindex="0" aria-label="Würfeln">
+        <div class="cube" id="cube">
+          <div class="face f1"><i style="grid-area:2/2"></i></div>
+          <div class="face f2"><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i></div>
+          <div class="face f3"><i style="grid-area:1/3"></i><i style="grid-area:2/2"></i><i style="grid-area:3/1"></i></div>
+          <div class="face f4"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div>
+          <div class="face f5"><i style="grid-area:1/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/2"></i><i style="grid-area:3/1"></i><i style="grid-area:3/3"></i></div>
+          <div class="face f6"><i style="grid-area:1/1"></i><i style="grid-area:2/1"></i><i style="grid-area:3/1"></i><i style="grid-area:1/3"></i><i style="grid-area:2/3"></i><i style="grid-area:3/3"></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="row2"><button class="alt" id="newGame">Neues Spiel</button><button class="alt" id="sound">🔊 Ton an</button></div>
+  </section>
+</div>
+<div class="toast" id="toast"></div>
+<div class="win hidden" id="win"></div>
+
+<script>
+/*RULES-START*/
+// Reine Spielregeln – ohne DOM, damit sie testbar sind.
+// Figurposition (relativ zur eigenen Farbe): -1 = daheim, 0..39 = Laufbahn ab eigenem Startfeld, 40..43 = Zielfelder.
+var Rules = (function(){
+  var START = [0, 10, 20, 30];      // Startfeld (absolut) je Farbe
+  var TRACK = 40, GOAL = 40, LAST = 43;
+  function abs(color, pos){ return (pos < 0 || pos >= TRACK) ? null : (START[color] + pos) % TRACK; }
+  function clone(s){ return JSON.parse(JSON.stringify(s)); }
+  function legalMoves(state, pi, roll){
+    var me = state.players[pi].color, mine = state.pieces[pi], out = [];
+    for (var i = 0; i < mine.length; i++){
+      var p = mine[i], to;
+      if (p === -1){
+        if (roll !== 6) continue;
+        to = 0;
+        if (mine.indexOf(0) >= 0) continue;            // eigenes Startfeld besetzt
+      } else {
+        to = p + roll;
+        if (to > LAST) continue;                         // nur exakt ins Ziel
+        if (to >= GOAL){
+          var blocked = false;
+          for (var s = Math.max(p + 1, GOAL); s <= to; s++) if (mine.indexOf(s) >= 0) blocked = true; // nicht überspringen
+          if (blocked) continue;
+        } else if (mine.indexOf(to) >= 0) continue;     // nicht auf eigene Figur
+      }
+      var cap = null;
+      if (to < GOAL){
+        var f = abs(me, to);
+        for (var j = 0; j < state.pieces.length; j++){
+          if (j === pi) continue;
+          for (var k = 0; k < state.pieces[j].length; k++){
+            if (abs(state.players[j].color, state.pieces[j][k]) === f) cap = {player: j, piece: k};
+          }
+        }
+      }
+      out.push({piece: i, from: p, to: to, capture: cap});
+    }
+    return out;
+  }
+  function applyMove(state, pi, mv){
+    var s = clone(state);
+    s.pieces[pi][mv.piece] = mv.to;
+    if (mv.capture) s.pieces[mv.capture.player][mv.capture.piece] = -1;
+    return s;
+  }
+  // Drei Versuche, wenn keine Figur auf der Laufbahn ist und alle Zielfiguren "fertig" aufgerückt sind.
+  function threeTries(pieces){
+    for (var i = 0; i < pieces.length; i++){
+      var p = pieces[i];
+      if (p >= 0 && p < GOAL) return false;
+      if (p >= GOAL){ for (var s = p + 1; s <= LAST; s++) if (pieces.indexOf(s) < 0) return false; }
+    }
+    return true;
+  }
+  function hasWon(pieces){ return pieces.every(function(p){ return p >= GOAL; }); }
+  function nextPlayer(s){ s.cur = (s.cur + 1) % s.players.length; s.tries = 0; s.phase = 'roll'; s.moves = []; return s; }
+  // Ablauf nach einem Wurf: ergibt neuen Zustand (+ s.note: 'move' | 'again6' | 'retry' | 'pass')
+  function afterRoll(state, roll){
+    var s = clone(state);
+    s.roll = roll; s.moves = legalMoves(s, s.cur, roll);
+    if (s.moves.length){ s.phase = 'move'; s.note = 'move'; return s; }
+    if (roll === 6){ s.phase = 'roll'; s.tries = 0; s.note = 'again6'; return s; }
+    if (threeTries(s.pieces[s.cur]) && s.tries + 1 < 3){ s.tries++; s.phase = 'roll'; s.note = 'retry'; return s; }
+    s.note = 'pass';
+    return nextPlayer(s);
+  }
+  function afterMove(state, mv){
+    var s = applyMove(state, state.cur, mv);
+    s.moves = [];
+    if (hasWon(s.pieces[s.cur])){ s.phase = 'won'; s.winner = s.cur; s.note = 'won'; return s; }
+    if (s.roll === 6){ s.phase = 'roll'; s.tries = 0; s.note = 'again6'; return s; }
+    s.note = 'next';
+    return nextPlayer(s);
+  }
+  // Computer: schlagen > rauskommen > Ziel betreten > weiteste Figur ziehen
+  function botChoice(moves){
+    if (!moves.length) return null;
+    var best = null, bs = -1e9;
+    moves.forEach(function(m){
+      var sc = m.from;
+      if (m.capture) sc += 1000;
+      else if (m.from === -1) sc += 500;
+      else if (m.to >= GOAL && m.from < GOAL) sc += 100;
+      if (sc > bs){ bs = sc; best = m; }
+    });
+    return best;
+  }
+  function newGame(players){
+    return {v: 1, players: players, pieces: players.map(function(){ return [-1, -1, -1, -1]; }),
+      cur: 0, phase: 'roll', roll: null, tries: 0, moves: [], winner: null};
+  }
+  return {START: START, abs: abs, legalMoves: legalMoves, applyMove: applyMove, threeTries: threeTries, hasWon: hasWon,
+    afterRoll: afterRoll, afterMove: afterMove, botChoice: botChoice, newGame: newGame};
+})();
+if (typeof module !== 'undefined') module.exports = Rules;
+/*RULES-END*/
+
+(function(){
+if (typeof document === 'undefined') return;
+var KEY = 'brett_ludo';
+var COLORS = ['#ef4444', '#3b82f6', '#22c55e', '#facc15'];
+var DARK = ['#991b1b', '#1e40af', '#15803d', '#a16207'];
+var CNAMES = ['Rot', 'Blau', 'Grün', 'Gelb'];
+var SEATS = {2: [0, 2], 3: [0, 1, 2], 4: [0, 1, 2, 3]};
+// Laufbahn (Spalte, Zeile), beginnt beim roten Startfeld, im Uhrzeigersinn
+var PATH = [[0,4],[1,4],[2,4],[3,4],[4,4],[4,3],[4,2],[4,1],[4,0],[5,0],[6,0],[6,1],[6,2],[6,3],[6,4],[7,4],[8,4],[9,4],[10,4],[10,5],
+            [10,6],[9,6],[8,6],[7,6],[6,6],[6,7],[6,8],[6,9],[6,10],[5,10],[4,10],[4,9],[4,8],[4,7],[4,6],[3,6],[2,6],[1,6],[0,6],[0,5]];
+var GOALS = [[[1,5],[2,5],[3,5],[4,5]], [[5,1],[5,2],[5,3],[5,4]], [[9,5],[8,5],[7,5],[6,5]], [[5,9],[5,8],[5,7],[5,6]]];
+var HOMES = [[[0,0],[1,0],[0,1],[1,1]], [[9,0],[10,0],[9,1],[10,1]], [[9,9],[10,9],[9,10],[10,10]], [[0,9],[1,9],[0,10],[1,10]]];
+
+var store = load();
+var setup = store.setup || {n: 4, names: CNAMES.slice(), bots: [false, false, false, false]};
+var S = store.game || null;
+var gen = 0, busy = false, soundOn = store.sound !== false, botTimer = null, pieceEls = [];
+var $ = function(id){ return document.getElementById(id); };
+
+function load(){ try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e){ return {}; } }
+function save(){ try { localStorage.setItem(KEY, JSON.stringify({setup: setup, game: S, sound: soundOn})); } catch(e){} }
+
+// ---------- Ton & Vibration ----------
+var actx = null;
+function beep(freq, dur, type, vol){
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    var o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+    o.type = type || 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol || .12, t); g.gain.exponentialRampToValueAtTime(.0001, t + (dur || .08));
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + (dur || .08) + .02);
+  } catch(e){}
+}
+function melody(notes, step){ notes.forEach(function(f, i){ setTimeout(function(){ beep(f, .16, 'triangle', .14); }, i * (step || 120)); }); }
+function vibrate(p){ try { if (navigator.vibrate) navigator.vibrate(p); } catch(e){} }
+
+function toast(t){ var el = $('toast'); el.textContent = t; el.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(function(){ el.classList.remove('show'); }, 1700); }
+function esc(t){ return String(t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+
+// ---------- Einstellungen ----------
+function showSetup(){
+  clearTimeout(botTimer); gen++; busy = false;
+  $('setup').classList.remove('hidden'); $('game').classList.add('hidden'); $('win').classList.add('hidden');
+  document.documentElement.style.setProperty('--pc', COLORS[0]);
+  renderSetup();
+}
+function renderSetup(){
+  Array.prototype.forEach.call($('count').children, function(b){ b.classList.toggle('on', +b.dataset.n === setup.n); });
+  var seats = SEATS[setup.n];
+  $('prows').innerHTML = seats.map(function(c){
+    return '<div class="prow"><span class="dot" style="background:' + COLORS[c] + '"></span>' +
+      '<input type="text" maxlength="14" data-c="' + c + '" value="' + esc(setup.names[c] || CNAMES[c]) + '" aria-label="Name ' + CNAMES[c] + '">' +
+      '<label class="bot"><input type="checkbox" data-b="' + c + '"' + (setup.bots[c] ? ' checked' : '') + '>Computer</label></div>';
+  }).join('');
+}
+$('count').addEventListener('click', function(e){ var b = e.target.closest('button'); if (!b) return; readSetup(); setup.n = +b.dataset.n; renderSetup(); beep(520, .05); });
+function readSetup(){
+  $('prows').querySelectorAll('input[data-c]').forEach(function(i){ setup.names[+i.dataset.c] = i.value.trim(); });
+  $('prows').querySelectorAll('input[data-b]').forEach(function(i){ setup.bots[+i.dataset.b] = i.checked; });
+}
+$('start').addEventListener('click', function(){
+  readSetup();
+  var players = SEATS[setup.n].map(function(c){ return {name: setup.names[c] || CNAMES[c], color: c, bot: !!setup.bots[c]}; });
+  S = Rules.newGame(players);
+  save(); melody([523, 659, 784]);
+  startGame();
+});
+
+// ---------- Brett ----------
+var NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent){ var e = document.createElementNS(NS, tag); for (var k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function cx(c){ return c + .5; }
+function drawBoard(){
+  var svg = $('board'); svg.innerHTML = '';
+  var defs = el('defs', {}, svg);
+  var gr = el('radialGradient', {id: 'bg', cx: '50%', cy: '40%', r: '75%'}, defs);
+  el('stop', {offset: '0', 'stop-color': '#3a2f73'}, gr); el('stop', {offset: '1', 'stop-color': '#191433'}, gr);
+  COLORS.forEach(function(c, i){
+    var g = el('radialGradient', {id: 'pg' + i, cx: '35%', cy: '30%', r: '70%'}, defs);
+    el('stop', {offset: '0', 'stop-color': '#fff', 'stop-opacity': '.9'}, g);
+    el('stop', {offset: '.25', 'stop-color': c}, g); el('stop', {offset: '1', 'stop-color': DARK[i]}, g);
+  });
+  el('rect', {x: .05, y: .05, width: 10.9, height: 10.9, rx: .6, fill: 'url(#bg)', stroke: 'rgba(255,255,255,.15)', 'stroke-width': .04}, svg);
+  var active = S.players.map(function(p){ return p.color; });
+  // Ecken-Garagen
+  HOMES.forEach(function(h, c){
+    var on = active.indexOf(c) >= 0;
+    var bx = Math.min(h[0][0], h[3][0]), by = Math.min(h[0][1], h[3][1]);
+    el('rect', {x: bx + .08, y: by + .08, width: 1.84, height: 1.84, rx: .5, fill: COLORS[c], 'fill-opacity': on ? .22 : .07, stroke: COLORS[c], 'stroke-opacity': on ? .7 : .2, 'stroke-width': .05}, svg);
+    h.forEach(function(q){ el('circle', {cx: cx(q[0]), cy: cx(q[1]), r: .34, fill: 'rgba(0,0,0,.35)', stroke: COLORS[c], 'stroke-opacity': on ? .8 : .25, 'stroke-width': .05}, svg); });
+  });
+  // Verbindungslinie der Laufbahn
+  el('polygon', {points: PATH.map(function(p){ return cx(p[0]) + ',' + cx(p[1]); }).join(' '), fill: 'none', stroke: 'rgba(255,255,255,.18)', 'stroke-width': .12, 'stroke-linejoin': 'round'}, svg);
+  // Felder
+  PATH.forEach(function(p, i){
+    var c = Rules.START.indexOf(i);
+    if (c >= 0) el('circle', {cx: cx(p[0]), cy: cx(p[1]), r: .42, fill: COLORS[c], stroke: '#fff', 'stroke-width': .06}, svg);
+    else el('circle', {cx: cx(p[0]), cy: cx(p[1]), r: .38, fill: '#efeaff', stroke: 'rgba(0,0,0,.25)', 'stroke-width': .04}, svg);
+  });
+  // Startfeld-Pfeile
+  Rules.START.forEach(function(st, c){
+    var p = PATH[st]; var t = el('text', {x: cx(p[0]), y: cx(p[1]) + .14, 'text-anchor': 'middle', 'font-size': .38, 'font-weight': 900, fill: '#fff'}, svg); t.textContent = 'A';
+  });
+  // Zielfelder
+  GOALS.forEach(function(g, c){
+    var on = active.indexOf(c) >= 0;
+    g.forEach(function(q){ el('circle', {cx: cx(q[0]), cy: cx(q[1]), r: .36, fill: COLORS[c], 'fill-opacity': on ? .45 : .15, stroke: COLORS[c], 'stroke-width': .06}, svg); });
+  });
+  el('circle', {cx: 5.5, cy: 5.5, r: .3, fill: 'rgba(255,255,255,.12)'}, svg);
+  // Figuren
+  pieceEls = S.players.map(function(pl, pi){
+    return [0, 1, 2, 3].map(function(k){
+      var g = el('g', {'class': 'piece'}, svg);
+      var inner = el('g', {'class': 'body'}, g);
+      el('circle', {cx: 0, cy: .06, r: .3, fill: 'rgba(0,0,0,.4)'}, inner);
+      el('circle', {cx: 0, cy: 0, r: .29, fill: 'url(#pg' + pl.color + ')', stroke: '#fff', 'stroke-width': .05}, inner);
+      el('circle', {cx: 0, cy: 0, r: .42, 'class': 'ring'}, g);
+      el('circle', {cx: 0, cy: 0, r: .5, fill: 'transparent'}, g);
+      g.addEventListener('click', function(){ onPieceTap(pi, k); });
+      return g;
+    });
+  });
+  placeAll();
+}
+function coordOf(pi, pos, k){
+  var c = S.players[pi].color;
+  if (pos === -1) return HOMES[c][k];
+  if (pos >= 40) return GOALS[c][pos - 40];
+  return PATH[Rules.abs(c, pos)];
+}
+function setPos(g, q){ g.style.transform = 'translate(' + cx(q[0]) + 'px,' + cx(q[1]) + 'px)'; }
+function placeAll(){
+  S.pieces.forEach(function(arr, pi){ arr.forEach(function(pos, k){ setPos(pieceEls[pi][k], coordOf(pi, pos, k)); }); });
+}
+function markMovable(){
+  pieceEls.forEach(function(a){ a.forEach(function(g){ g.classList.remove('can'); }); });
+  if (S.phase !== 'move' || busy || S.players[S.cur].bot) return;
+  S.moves.forEach(function(m){ var g = pieceEls[S.cur][m.piece]; g.classList.add('can'); g.parentNode.appendChild(g); });
+}
+
+// ---------- Anzeige ----------
+function render(){
+  var pl = S.players[S.cur];
+  document.documentElement.style.setProperty('--pc', COLORS[pl.color]);
+  $('bname').textContent = pl.name + (pl.bot ? ' (Computer)' : '');
+  $('bsub').textContent = pl.bot ? 'Computer ist dran …' : 'ist dran – Handy weitergeben!';
+  var h = '';
+  if (S.phase === 'roll'){
+    h = pl.bot ? 'Computer würfelt …' : '<b>Tippe auf den Würfel</b>';
+    if (Rules.threeTries(S.pieces[S.cur])) h += '<span class="tries">Versuch ' + (S.tries + 1) + ' von 3 für eine 6</span>';
+    else if (S.roll === 6 && S.tries === 0 && S.lastBy === S.cur) h += '<span class="tries">6 gewürfelt – nochmal!</span>';
+  } else if (S.phase === 'move'){
+    h = pl.bot ? 'Computer überlegt …' : '<b>Eine ' + S.roll + '!</b> Tippe auf eine leuchtende Figur.';
+  }
+  $('hint').innerHTML = h;
+  var canRoll = S.phase === 'roll' && !busy && !pl.bot;
+  $('die').classList.toggle('ready', canRoll);
+  $('die').classList.toggle('off', !canRoll);
+  $('sound').textContent = soundOn ? '🔊 Ton an' : '🔇 Ton aus';
+  markMovable();
+}
+var spin = {x: 0, y: 0};
+var FACE = {1: [0, 0], 2: [-90, 0], 3: [0, -90], 4: [0, 90], 5: [90, 0], 6: [0, 180]};
+function showDie(n, animate){
+  var f = FACE[n];
+  if (animate){ spin.x += 720 + 360 * Math.floor(Math.random() * 2); spin.y += 360 + 360 * Math.floor(Math.random() * 2); }
+  var x = Math.round(spin.x / 360) * 360 + f[0], y = Math.round(spin.y / 360) * 360 + f[1];
+  var c = $('cube');
+  if (!animate){ c.style.transition = 'none'; c.style.transform = 'rotateX(' + x + 'deg) rotateY(' + y + 'deg)'; c.offsetWidth; c.style.transition = ''; }
+  else c.style.transform = 'rotateX(' + x + 'deg) rotateY(' + y + 'deg)';
+}
+
+// ---------- Spielablauf ----------
+function startGame(){
+  gen++; clearTimeout(botTimer);
+  $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('win').classList.add('hidden');
+  busy = false;
+  drawBoard(); showDie(S.roll || 6, false); render();
+  if (S.phase === 'won') showWin(); else schedule();
+}
+function schedule(){
+  clearTimeout(botTimer);
+  if (S.phase === 'won' || busy) return;
+  var pl = S.players[S.cur];
+  if (!pl.bot) return;
+  if (S.phase === 'roll') botTimer = setTimeout(doRoll, 750);
+  else if (S.phase === 'move') botTimer = setTimeout(function(){ var m = Rules.botChoice(S.moves); if (m) doMove(m); }, 650);
+}
+function doRoll(){
+  if (busy || S.phase !== 'roll') return;
+  busy = true; render();
+  var n = 1 + Math.floor(Math.random() * 6);
+  var who = S.cur, myGen = gen;
+  showDie(n, true);
+  for (var i = 0; i < 6; i++) setTimeout(function(){ beep(300 + Math.random() * 300, .03, 'square', .05); }, i * 110);
+  setTimeout(function(){
+    if (myGen !== gen) return;
+    beep(n === 6 ? 880 : 660, .12, 'triangle', .14);
+    S = Rules.afterRoll(S, n); S.lastBy = who;
+    var note = S.note; delete S.note; save();
+    busy = false;
+    if (note === 'again6') toast('6 – aber kein Zug möglich. Nochmal würfeln!');
+    else if (note === 'retry') toast('Keine 6 – noch ' + (3 - S.tries) + (3 - S.tries === 1 ? ' Versuch' : ' Versuche'));
+    else if (note === 'pass'){ toast('Kein Zug möglich – ' + S.players[S.cur].name + ' ist dran'); beep(220, .15, 'sine', .1); }
+    else if (note === 'move' && n === 6) melody([660, 880]);
+    render(); schedule();
+  }, 900);
+}
+function onPieceTap(pi, k){
+  if (busy || S.phase !== 'move' || pi !== S.cur || S.players[pi].bot) return;
+  var m = S.moves.filter(function(m){ return m.piece === k; })[0];
+  if (!m){ beep(180, .08, 'sawtooth', .06); return; }
+  doMove(m);
+}
+function doMove(m){
+  busy = true; markMovable();
+  var pi = S.cur, g = pieceEls[pi][m.piece];
+  g.parentNode.appendChild(g);
+  var steps = [];
+  if (m.from === -1) steps.push(coordOf(pi, 0, m.piece));
+  else for (var s = m.from + 1; s <= m.to; s++) steps.push(coordOf(pi, s, m.piece));
+  var next = Rules.afterMove(S, m);
+  var note = next.note; delete next.note;
+  var i = 0, myGen = gen;
+  (function step(){
+    if (myGen !== gen) return;
+    if (i < steps.length){
+      setPos(g, steps[i]); beep(500 + i * 60, .05, 'sine', .09); i++;
+      setTimeout(step, 190);
+      return;
+    }
+    if (m.capture){
+      var cg = pieceEls[m.capture.player][m.capture.piece];
+      S = next;
+      setPos(cg, coordOf(m.capture.player, -1, m.capture.piece));
+      vibrate([60, 40, 120]); melody([700, 500, 300], 90);
+      toast('Geschlagen! ' + S.players[m.capture.player].name + ' muss heim.');
+    } else S = next;
+    if (m.to >= 40 && m.from < 40) melody([784, 988, 1175], 90);
+    save();
+    setTimeout(function(){
+      if (myGen !== gen) return;
+      busy = false;
+      if (note === 'won'){ render(); showWin(); return; }
+      if (note === 'again6') toast(S.players[S.cur].name + ' darf nochmal würfeln!');
+      render(); schedule();
+    }, m.capture ? 450 : 120);
+  })();
+}
+function showWin(){
+  var w = S.players[S.winner];
+  var ranking = S.players.map(function(p, i){ return {p: p, n: S.pieces[i].filter(function(x){ return x >= 40; }).length, prog: S.pieces[i].reduce(function(a, x){ return a + (x < 0 ? 0 : x); }, 0)}; })
+    .sort(function(a, b){ return b.n - a.n || b.prog - a.prog; });
+  var conf = '';
+  for (var i = 0; i < 90; i++){
+    var col = ['#ef4444', '#3b82f6', '#22c55e', '#facc15', '#ec4899', '#a78bfa', '#fff'][i % 7];
+    conf += '<i class="conf" style="left:' + (Math.random() * 100).toFixed(1) + '%;background:' + col + ';animation-duration:' + (2.5 + Math.random() * 3).toFixed(2) + 's;animation-delay:-' + (Math.random() * 5).toFixed(2) + 's;width:' + (6 + Math.random() * 8).toFixed(0) + 'px"></i>';
+  }
+  $('win').innerHTML = conf + '<div class="box"><div class="trophy">🏆</div><h2 style="color:' + COLORS[w.color] + '">' + esc(w.name) + ' gewinnt!</h2>' +
+    '<p class="sub" style="margin:0">Alle vier Figuren sind im Ziel.</p><ul class="rank">' +
+    ranking.map(function(r, i){ return '<li><span class="dot" style="background:' + COLORS[r.p.color] + '"></span>' + (i + 1) + '. ' + esc(r.p.name) + '<small>' + r.n + '/4 im Ziel</small></li>'; }).join('') +
+    '</ul><button class="go" id="again">Nochmal spielen</button><button class="alt" id="toSetup">Andere Runde einstellen</button></div>';
+  $('win').classList.remove('hidden');
+  melody([523, 659, 784, 1047, 784, 1047], 140); vibrate([100, 60, 100, 60, 200]);
+  $('again').onclick = function(){ S = Rules.newGame(S.players.map(function(p){ return {name: p.name, color: p.color, bot: p.bot}; })); save(); startGame(); };
+  $('toSetup').onclick = function(){ S = null; save(); showSetup(); };
+}
+
+$('die').addEventListener('click', function(){ if (S && !S.players[S.cur].bot) doRoll(); });
+$('die').addEventListener('keydown', function(e){ if (e.key === 'Enter' || e.key === ' '){ e.preventDefault(); if (S && !S.players[S.cur].bot) doRoll(); } });
+$('newGame').addEventListener('click', function(){
+  if (!confirm('Laufendes Spiel beenden und ein neues Spiel starten?')) return;
+  clearTimeout(botTimer); S = null; busy = false; save(); showSetup();
+});
+$('sound').addEventListener('click', function(){ soundOn = !soundOn; save(); render(); beep(660, .06); });
+
+if (S && S.players && S.pieces) startGame(); else showSetup();
+})();
+</script>
+</body>
+</html>

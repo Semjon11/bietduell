@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Begriffsrallye</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0f1a2c">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: ein Spieltisch – Spielbrett und Aktionsfeld nebeneinander (Desktop) bzw. untereinander (Handy). Bewusst ein einziges dunkles "Spieleabend"-Look. */
+:root{
+  --table:#0f1a2c; --table-2:#15233a; --panel:#1b2b46; --panel-2:#22365a; --line:#2d4268;
+  --ink:#f5f0e6; --muted:#a8b3c8; --paper:#f7f2e7; --paper-ink:#1a2238;
+  --cat-e:#4f8ff7; --cat-z:#f3b63a; --cat-p:#f06b5b;
+  --good:#3ed39a; --bad:#ff6b6b;
+  --f-display:"Bricolage Grotesque", "Trebuchet MS", system-ui, sans-serif;
+  --f-body:"Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+html,body{min-height:100%}
+body{background:var(--table);background-image:radial-gradient(1100px 520px at 50% -8%, #20365c 0%, rgba(15,26,44,0) 70%);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.45}
+*{box-sizing:border-box}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--cat-z);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding-block:18px 48px;padding-left:max(16px, env(safe-area-inset-left,0px));padding-right:max(16px, env(safe-area-inset-right,0px))}
+
+/* Kopf */
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{display:flex;gap:4px}
+.brand-mark span{width:14px;height:30px;border-radius:5px;transform:skewX(-12deg)}
+.brand h1{font-family:var(--f-display);font-weight:800;font-size:clamp(1.5rem,4vw,2.1rem);letter-spacing:-.02em;margin:0;line-height:1}
+.brand small{display:block;font-size:.78rem;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;font-weight:700;margin-top:4px}
+.ghost{background:transparent;border:1px solid var(--line);border-radius:999px;padding:8px 14px;color:var(--muted);font-weight:600;font-size:.9rem}
+.ghost:hover{color:var(--ink);border-color:var(--muted)}
+
+/* Allgemeine Bausteine */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px}
+h2{font-family:var(--f-display);font-weight:700;font-size:1.35rem;margin:0 0 4px;letter-spacing:-.01em;text-wrap:balance}
+.label{font-size:.75rem;text-transform:uppercase;letter-spacing:.1em;font-weight:800;color:var(--muted)}
+.btn{border:0;border-radius:14px;padding:14px 20px;font-weight:800;font-size:1.05rem;background:var(--ink);color:var(--table);transition:transform .12s ease, filter .12s}
+.btn:hover{filter:brightness(1.06)}
+.btn:active{transform:translateY(1px) scale(.99)}
+.btn.big{width:100%;padding:18px 20px;font-size:1.2rem}
+.btn.sec{background:var(--panel-2);color:var(--ink);border:1px solid var(--line)}
+.btn.good{background:var(--good);color:#06281b}
+.btn.bad{background:transparent;color:var(--bad);border:1.5px solid var(--bad)}
+.btn[disabled]{opacity:.4;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row>.btn{flex:1 1 160px}
+.stack{display:flex;flex-direction:column;gap:14px}
+.muted{color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:5px 12px 5px 6px;border-radius:999px;background:var(--panel-2);font-weight:700}
+.chip i{width:18px;height:18px;border-radius:50%;background:var(--c);box-shadow:0 0 0 2px var(--ink) inset, 0 0 0 1px rgba(0,0,0,.4)}
+
+/* Setup */
+.setup{display:grid;grid-template-columns:1fr;gap:20px}
+@media(min-width:900px){.setup{grid-template-columns:1.25fr 1fr}}
+.seg{display:inline-flex;background:var(--table-2);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;border-radius:9px;padding:8px 14px;font-weight:700;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--table)}
+.field{display:flex;flex-direction:column;gap:8px}
+.teamrow{display:grid;grid-template-columns:auto 1fr;gap:10px 12px;align-items:center;padding:14px;border-radius:14px;background:var(--table-2);border:1px solid var(--line)}
+.teamrow .dot{width:28px;height:28px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--ink) inset;grid-row:span 3}
+.startf{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:.9rem;font-weight:600}
+.teamrow .startf input{width:90px}
+.teamrow input{width:100%;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+.teamrow input.name{font-weight:700}
+.rules ol{margin:8px 0 0;padding-left:1.2em;display:flex;flex-direction:column;gap:8px;color:var(--muted)}
+.rules b{color:var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:.9rem;padding:5px 10px;border-radius:9px;background:var(--table-2)}
+.legend svg{width:18px;height:18px}
+.resume{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;background:var(--panel-2);border:1px dashed var(--cat-z);border-radius:16px;padding:14px 16px;margin-bottom:20px}
+
+/* Spiel */
+.game{display:grid;grid-template-columns:1fr;gap:20px;align-items:start}
+@media(min-width:960px){.game{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}}
+.board{background:var(--table-2);border:1px solid var(--line);border-radius:22px;padding:12px;min-width:0}
+.board svg{display:block;width:100%;height:auto}
+.pawn{transition:transform .26s cubic-bezier(.3,1.4,.6,1)}
+.curring{animation:pulse 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{50%{opacity:.35}}
+.scores{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.score{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.score.on{border-color:var(--c);box-shadow:0 0 0 1px var(--c)}
+.score .nm{display:flex;align-items:center;gap:8px;font-weight:800;min-width:0}
+.score .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score .nm i{flex:none;width:14px;height:14px;border-radius:50%;background:var(--c)}
+.bar{height:6px;border-radius:9px;background:var(--table-2);overflow:hidden}
+.bar b{display:block;height:100%;background:var(--c);border-radius:9px;transition:width .4s}
+.score small{color:var(--muted);font-variant-numeric:tabular-nums}
+
+.panel{min-width:0}
+.fieldinfo{display:flex;align-items:center;gap:14px;padding:14px;border-radius:16px;background:var(--cc);color:#111a2c}
+.fieldinfo svg{width:40px;height:40px;flex:none}
+.fieldinfo strong{font-family:var(--f-display);font-size:1.5rem;font-weight:800;display:block;line-height:1.05}
+.fieldinfo span{font-weight:600;font-size:.92rem;opacity:.85}
+.allbadge svg{width:14px!important;height:14px!important}
+.allbadge{display:inline-flex;align-items:center;gap:6px;background:#111a2c;color:var(--cat-z);border-radius:999px;padding:3px 10px;font-weight:800;font-size:.82rem;margin-top:6px}
+
+.dicebox{display:flex;align-items:center;gap:18px}
+.die{width:84px;height:84px;flex:none;border-radius:18px;background:var(--paper);box-shadow:0 6px 0 #c9bfa8, 0 10px 24px rgba(0,0,0,.4);display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);padding:12px;gap:2px}
+.die i{width:14px;height:14px;border-radius:50%;background:var(--paper-ink);place-self:center;opacity:0}
+.die i.on{opacity:1}
+.die.rolling{animation:roll .45s linear infinite}
+@keyframes roll{0%{transform:rotate(0) translateY(0)}25%{transform:rotate(90deg) translateY(-8px)}50%{transform:rotate(180deg)}75%{transform:rotate(270deg) translateY(-6px)}100%{transform:rotate(360deg)}}
+.stake{font-family:var(--f-display);font-weight:800;font-size:2rem;line-height:1}
+.stake small{display:block;font-family:var(--f-body);font-size:.85rem;color:var(--muted);font-weight:600;margin-top:4px}
+
+.term{background:var(--paper);color:var(--paper-ink);border-radius:20px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.term .band{background:var(--cc);padding:10px 16px;display:flex;align-items:center;gap:8px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;font-size:.8rem}
+.term .band svg{width:20px;height:20px}
+.term .word{font-family:var(--f-display);font-weight:800;font-size:clamp(1.9rem,7vw,2.8rem);line-height:1.05;letter-spacing:-.02em;padding:26px 18px 10px;text-align:center;text-wrap:balance;overflow-wrap:anywhere}
+.term .rule{padding:0 18px 20px;text-align:center;font-size:.9rem;color:#4a5270}
+.handover{background:var(--panel-2);border-radius:16px;padding:16px;display:flex;gap:14px;align-items:center}
+.handover svg{width:42px;height:42px;flex:none;color:var(--cat-z)}
+
+.timerwrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.ring{position:relative;width:132px;height:132px;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .num{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--f-display);font-weight:800;font-size:2.6rem;font-variant-numeric:tabular-nums}
+.ring.hurry .num{color:var(--bad);animation:pulse .6s ease-in-out infinite}
+.peek{user-select:none;-webkit-user-select:none;touch-action:none}
+.peekout{min-height:2.4em;font-family:var(--f-display);font-weight:800;font-size:1.4rem;color:var(--cat-z)}
+.pad{background:var(--paper);border-radius:16px;overflow:hidden;position:relative}
+.pad canvas{display:block;width:100%;height:280px;touch-action:none;cursor:crosshair}
+.pad .tools{position:absolute;right:8px;top:8px;display:flex;gap:6px}
+.pad .tools button{border:0;border-radius:9px;background:#e6dfcf;color:var(--paper-ink);font-weight:700;padding:6px 10px;font-size:.85rem}
+.pad .tools button.sw{width:30px;padding:0;height:30px;border:2px solid transparent}
+.pad .tools button.sw[aria-pressed="true"]{border-color:var(--paper-ink)}
+
+.teampick{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.teampick button{border:2px solid var(--c);background:var(--panel-2);border-radius:14px;padding:14px 10px;font-weight:800;display:flex;align-items:center;gap:8px;justify-content:center}
+.teampick button i{width:14px;height:14px;border-radius:50%;background:var(--c)}
+
+.result{text-align:center;padding:8px 0}
+.result .big{font-family:var(--f-display);font-weight:800;font-size:2.2rem;line-height:1.05;letter-spacing:-.02em}
+.result .big.ok{color:var(--good)}
+.result .big.no{color:var(--bad)}
+.wasterm{display:inline-block;margin-top:10px;background:var(--paper);color:var(--paper-ink);border-radius:10px;padding:6px 14px;font-weight:800;font-family:var(--f-display);font-size:1.2rem}
+
+.confirm{background:var(--panel-2);border:1px solid var(--bad);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+
+/* Sieg */
+.win{text-align:center;max-width:620px;margin:20px auto;position:relative;overflow:hidden}
+.win .crown{font-family:var(--f-display);font-weight:800;font-size:clamp(2.2rem,8vw,3.6rem);line-height:1;letter-spacing:-.03em;color:var(--c)}
+.win ol{text-align:left;margin:20px auto;max-width:360px;display:flex;flex-direction:column;gap:8px;padding-left:1.4em}
+.confetti{position:absolute;inset:0;pointer-events:none}
+.confetti i{position:absolute;top:-20px;width:10px;height:16px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(560px) rotate(540deg);opacity:0}}
+@media (prefers-reduced-motion: reduce){
+  .pawn,.bar b{transition:none}
+  .die.rolling,.curring,.ring.hurry .num,.confetti i{animation:none}
+}
+</style>
+</head>
+<body>
+
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-E" viewBox="0 0 24 24"><path d="M3.5 5.5h17v11h-10l-5 4v-4h-2z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M8 10h8M8 13h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-Z" viewBox="0 0 24 24"><path d="M4 20l1.2-4.8L16.5 3.9l3.6 3.6L8.8 18.8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M14 6.4l3.6 3.6" stroke="currentColor" stroke-width="2"/></symbol>
+    <symbol id="i-P" viewBox="0 0 24 24"><circle cx="12" cy="4.6" r="2.4" fill="currentColor"/><path d="M12 8.5v6.5M5.5 9.5L12 11l6.5-3.5M8.5 21.5L12 15l3.5 6.5" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.5l2.9 6.2 6.6.7-5 4.5 1.4 6.6L12 17.2l-5.9 3.3 1.4-6.6-5-4.5 6.6-.7z" fill="currentColor"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 18.5h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9 8.5c1.5-1.5 4.5-1.5 6 0M10.5 11c.8-.7 2.2-.7 3 0" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <header class="top">
+    <a class="ghost" href="./" style="text-decoration:none">← Brettspiele</a>
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true"><span style="background:var(--cat-e)"></span><span style="background:var(--cat-z)"></span><span style="background:var(--cat-p)"></span></div>
+      <div><h1>Begriffsrallye</h1><small>Erklären · Zeichnen · Pantomime</small></div>
+    </div>
+    <button class="ghost" id="menuBtn" hidden>Neues Spiel</button>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script>
+/* ---------------- Begriffe (bewusst schwer) ---------------- */
+const WORDS = {
+E: `Prokrastination|Schadenfreude|Bürokratie|Nostalgie|Inflation|Placeboeffekt|Zeitgeist|Fernweh|Doppelmoral|Paradoxon|Ironie|Opportunitätskosten|Fremdscham|Gruppenzwang|Verschwörungstheorie|Gewaltenteilung|Neutralität|Föderalismus|Sozialpartnerschaft|Erbschaftssteuer|Algorithmus|Relativitätstheorie|Entropie|Pragmatismus|Melancholie|Utopie|Dilemma|Euphemismus|Klischee|Kompromiss|Nachhaltigkeit|Gentrifizierung|Lobbyismus|Populismus|Schwarmintelligenz|Schmetterlingseffekt|Hochstapler|Zivilcourage|Weltschmerz|Torschlusspanik|Kopfkino|Verschlimmbesserung|Amtsschimmel|Freunderlwirtschaft|Packelei|Schmäh|Gemütlichkeit|Bauchgefühl|Generationenvertrag|Unschuldsvermutung|Rechtsstaat|Quantenverschränkung|Urknall|Kryptowährung|Leerverkauf|Zinseszins|Mehrwertsteuer|Briefwahl|Misstrauensantrag|Volksbegehren|Koalitionsvertrag|Wechselkurs|Sabbatical|Hypochonder|Perfektionismus|Lampenfieber|Vorfreude|Toleranz|Gerechtigkeit|Wahrscheinlichkeit|Unendlichkeit|Zufall|Schicksal|Karma|Vergänglichkeit|Bequemlichkeit|Selbstironie|Sarkasmus|Bildungsbürgertum|Wohlstandsgesellschaft|Konsumverzicht|Minimalismus|Existenzialismus|Aufklärung|Renaissance|Planwirtschaft|Monopol|Subvention|Deflation|Rezession|Börsencrash|Datenschutz|Urheberrecht|Plagiat|Zensur|Pressefreiheit|Propaganda|Filterblase|Mitläufer|Besserwisser|Schönwetterfreund|Sündenbock|Galgenhumor|Lebenslauf|Ehrenamt|Kleingedrucktes|Grauzone|Schlupfloch|Ausrede|Zwickmühle|Geistesblitz|Faustregel|Bauernregel|Lebensweisheit|Gewissensbisse|Heimweh|Sehnsucht|Verantwortung|Ehrgeiz|Neid|Eitelkeit|Demut|Gleichgültigkeit|Vorurteil|Integrität|Diplomatie|Bestechung|Korruption|Steuerhinterziehung|Pensionsantritt|Überstunden|Fachkräftemangel|Bildungsreform|Wahlbeteiligung`.split('|'),
+Z: `Fotosynthese|Kettenreaktion|Sonnenfinsternis|Gezeiten|Blutkreislauf|Stammbaum|Wasserkreislauf|Treibhauseffekt|Schwerkraft|Echo|Spiegelbild|Schatten|Leuchtturmwärter|Hängebrücke|Flaschenpost|Sanduhr|Kompass|Sternbild|Mondlandung|Vulkanausbruch|Lawine|Tsunami|Kuckucksuhr|Riesenrad|Achterbahn|Sessellift|Dominoeffekt|Teufelskreis|Zeitreise|Eisberg|Labyrinth|Stephansdom|Lipizzaner|Mozartkugel|Sachertorte|Krampus|Maibaum|Almabtrieb|Gletscher|Staudamm|Windrad|Atomkraftwerk|Mikroskop|Stethoskop|Röntgenbild|Doppelhelix|Zahnspange|Rückspiegel|Kreisverkehr|Zebrastreifen|Einbahnstraße|Sackgasse|Umleitung|Stau|Strafzettel|Wahlurne|Guillotine|Ritterrüstung|Zugbrücke|Elfmeterschießen|Abseits|Hattrick|Schachmatt|Jackpot|Bumerang|Kaleidoskop|Seifenblase|Fallschirm|Heißluftballon|Periskop|Vogelscheuche|Hufeisen|Wünschelrute|Marionette|Bauchredner|Zauberwürfel|Origami|Kurzschluss|Passwort|Ladekabel|Computervirus|Firewall|Nahrungskette|Evolution|Jahresringe|Wetterfahne|Blitzableiter|Sonnenuhr|Pendeluhr|Kettenkarussell|Hamsterrad|Fließband|Flaschenzug|Wasserwaage|Dachrinne|Kanalisation|Grundwasser|Erdbeben|Kontinentaldrift|Polarlicht|Sternschnuppe|Mondphasen|Jahreszeiten|Zeitzone|Datumsgrenze|Äquator|Höhenlinie|Lichtschalter|Schneckenpost|Geduldsfaden|Luftschloss|Brückentag|Ohrwurm|Eselsbrücke|Hühnerhaut|Schnapsidee|Wolkenkratzer|Pyramide|Sphinx|Seilbahn|Bohrinsel|Kläranlage|Schleuse|Viadukt|Aquädukt|Katapult|Burggraben|Tropfsteinhöhle|Wasserfall|Mondfinsternis|Satellit|Raumstation|Komet|Milchstraße`.split('|'),
+P: `Zahnarztbesuch|Fensterputzer|Bungeesprung|Eiskunstlauf|Synchronschwimmen|Curling|Skispringen|Stabhochsprung|Dressurreiten|Fechten|Bogenschießen|Gewichtheben|Limbo|Breakdance|Walzer|Ballett|Dirigent|Schlagzeuger|Harfe|Dudelsack|Taschendieb|Bankraub|Detektiv|Feuerschlucker|Schlangenbeschwörer|Löwenbändiger|Seiltänzer|Imker|Melken|Holzfäller|Rauchfangkehrer|Hufschmied|Friseur|Tätowierer|Chirurg|Astronaut|Tiefseetaucher|Gipfelkreuz|Rodeln|Schneeballschlacht|Krawattenknoten|Kontaktlinsen|Rasur|Einparken|Reifenwechsel|Bügeln|Wäscheleine|Pizzabäcker|Palatschinken|Schnitzelklopfer|Sektkorken|Weinverkostung|Spaghetti|Hummer|Zuckerwatte|Heiratsantrag|Brautstrauß|Liebeskummer|Lachanfall|Schluckauf|Sonnenbrand|Gelsenstich|Wespe|Albtraum|Schlafwandler|Verschlafen|Prüfungsangst|Spickzettel|Zombie|Vampir|Mumie|Roboter|Statue|Zeitlupe|Pinguin|Flamingo|Faultier|Chamäleon|Känguru|Krake|Frosch|Drehtür|Rolltreppe|Aufzug|Regenschirm|Wellenreiten|Rafting|Angler|Hochseilgarten|Klettersteig|Kajak|Golf|Billard|Tischfußball|Darts|Kegeln|Seilspringen|Jongleur|Zaubertrick|Marathon|Staffellauf|Torwart|Boxkampf|Sumoringer|Yoga|Meditation|Muskelkater|Hexenschuss|Herdplatte|Kaugummi|Gassigehen|Autowäsche|Fahrschule|Paparazzi|Pressekonferenz|Wahlkampfrede|Auktion|Börsenmakler|Flugbegleiter|Turbulenzen|Zollkontrolle|Kofferband|Zeltaufbau|Eisbaden|Bodybuilder|Cheerleader|Bauchtanz|Scharfrichter|Kaminfeuer|Schlittschuh|Windsurfen|Trampolin|Hängematte`.split('|')
+};
+
+const CATS = {
+  E:{name:'Erklären', who:'Erklärt', hex:'#4f8ff7', rule:'Mit Worten umschreiben. Verboten: das Wort selbst, Wortteile, Übersetzungen, Reime.'},
+  Z:{name:'Zeichnen', who:'Zeichnet', hex:'#f3b63a', rule:'Nur zeichnen. Keine Buchstaben, keine Zahlen, nicht reden.'},
+  P:{name:'Pantomime', who:'Spielt vor', hex:'#f06b5b', rule:'Nur Gesten und Bewegung. Kein Laut, nicht auf Dinge im Raum zeigen.'}
+};
+const TEAM_COLORS = ['#ff5fa8','#34d6b5','#c8ee5c','#a98bff'];
+const TEAM_DEFAULTS = [
+  {name:'Die Wortakrobaten', members:''},
+  {name:'Die Strichmännchen', members:''},
+  {name:'Team Drei', members:''},
+  {name:'Team Vier', members:''}
+];
+const LENGTHS = [{n:30,l:'Kurz · 30'},{n:42,l:'Normal · 42'},{n:56,l:'Lang · 56'}];
+const TIMES = [45,60,90];
+const STORE = 'begriffsrallye-v1';
+
+/* ---------------- Hilfen ---------------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const icon = (id, cls='') => `<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+
+let setup = { teamCount:2, teams:TEAM_DEFAULTS.map(t=>({...t})), len:42, time:60 };
+let S = null;        // laufendes Spiel
+let ui = { confirmNew:false };
+let timerId = null, rollId = null, moveId = null, audio = null;
+
+function restoreUsed(){ try{ return localStorage.getItem(STORE+'-restored')==='1'; }catch(e){ return false; } }
+function save(){ try{ localStorage.setItem(STORE, JSON.stringify({S, setup})); }catch(e){} }
+function load(){ try{ const d = JSON.parse(localStorage.getItem(STORE)||'null'); return d; }catch(e){ return null; } }
+
+/* ---------------- Spiel aufbauen ---------------- */
+function makeBoard(n){
+  const b = []; let bag = [];
+  for (let i=0;i<n;i++){
+    if (!bag.length) bag = shuffle(['E','Z','P']);
+    let c = bag.pop();
+    if (i>0 && b[i-1].cat===c && bag.length){ const t = bag.pop(); bag.push(c); c = t; }
+    b.push({cat:c, all: i>2 && i<n-2 && i%6===0});
+  }
+  return b;
+}
+function newGame(){
+  const last = setup.len-2;
+  const teams = setup.teams.slice(0, setup.teamCount).map((t,i)=>({
+    name: t.name.trim() || `Team ${i+1}`,
+    members: t.members.split(/[,;]/).map(s=>s.trim()).filter(Boolean),
+    color: TEAM_COLORS[i], pos:Math.max(0, Math.min(last, parseInt(t.start)||0)), who:0
+  }));
+  const first = Math.min(setup.first||0, teams.length-1);
+  setup.teams.forEach(t=>{ t.start = 0; });
+  S = { screen:'game', teams, board:makeBoard(setup.len), time:setup.time, turn:first,
+        phase:'roll', dice:null, term:null, cat:null, isAll:false, swaps:1,
+        decks:null, played:{E:[],Z:[],P:[]},
+        timerEnd:0, outcome:null, movedBy:null, round:1 };
+  render(true);
+}
+/* Gespielte Begriffe werden über alle Spiele hinweg gemerkt (auch Revanche, neu laden, wiederhergestellter Stand). */
+const HIST = STORE+'-gespielt';
+let hist = (()=>{ try{ return JSON.parse(localStorage.getItem(HIST)||'null') || {E:[],Z:[],P:[]}; }catch(e){ return {E:[],Z:[],P:[]}; } })();
+function saveHist(){ try{ localStorage.setItem(HIST, JSON.stringify(hist)); }catch(e){} }
+function draw(cat){
+  S.played = S.played || {E:[],Z:[],P:[]};
+  const seen = new Set([...hist[cat], ...S.played[cat], S.term]);
+  let pool = WORDS[cat].filter(w=>!seen.has(w));
+  if (!pool.length){ hist[cat] = []; pool = WORDS[cat].filter(w=>w!==S.term); }
+  const w = pool[Math.floor(Math.random()*pool.length)];
+  hist[cat].push(w); S.played[cat].push(w); saveHist();
+  return w;
+}
+function curTeam(){ return S.teams[S.turn]; }
+function curField(){ return S.board[curTeam().pos]; }
+function performer(t){ return t.members.length ? t.members[t.who % t.members.length] : null; }
+
+/* ---------------- Rendering ---------------- */
+function render(fullBoard){
+  $('#menuBtn').hidden = !S || S.screen!=='game';
+  const app = $('#app');
+  if (!S || S.screen==='setup'){ app.innerHTML = setupView(); bindSetup(); }
+  else if (S.screen==='win'){ app.innerHTML = winView(); bindWin(); }
+  else {
+    if (fullBoard || !$('#board')) app.innerHTML = `<div class="game"><section class="board" aria-label="Spielbrett"><div id="board"></div><div class="scores" id="scores"></div></section><section class="panel card" id="panel" aria-live="polite"></section></div>`;
+    if (fullBoard || !$('#board svg')) $('#board').innerHTML = boardSVG();
+    updatePawns(); renderScores(); renderPanel();
+  }
+  save();
+}
+
+function setupView(){
+  const saved = load();
+  const canResume = saved && saved.S && saved.S.screen==='game';
+  const t = setup.teams;
+  return `
+  ${canResume ? `<div class="resume"><div><strong>Ein Spiel läuft noch.</strong> <span class="muted">${saved.S.teams.map(x=>esc(x.name)).join(' gegen ')}</span></div><button class="btn" id="resumeBtn">Weiterspielen</button></div>`:''}
+  <div class="setup">
+    <section class="card stack">
+      <div><h2>Wer spielt mit?</h2><p class="muted" style="margin:0">Ein Team braucht mindestens zwei Leute. Zu fünft: zwei Teams mit 3 und 2 Personen.</p></div>
+      <div class="field"><span class="label">Anzahl Teams</span>
+        <div class="seg" role="group" aria-label="Anzahl Teams">${[2,3,4].map(n=>`<button data-tc="${n}" aria-pressed="${setup.teamCount===n}">${n} Teams</button>`).join('')}</div>
+      </div>
+      <div class="stack">
+        ${t.slice(0,setup.teamCount).map((tm,i)=>`
+          <div class="teamrow" style="--c:${TEAM_COLORS[i]}">
+            <span class="dot" aria-hidden="true"></span>
+            <input class="name" id="tn${i}" data-tn="${i}" value="${esc(tm.name)}" aria-label="Name Team ${i+1}" maxlength="28">
+            <input id="tm${i}" data-tm="${i}" value="${esc(tm.members)}" placeholder="Mitspieler:innen, mit Beistrich getrennt (optional)" aria-label="Mitglieder Team ${i+1}">
+            <label class="startf">Startfeld <input type="number" id="ts${i}" data-ts="${i}" min="0" max="${setup.len-2}" value="${tm.start||0}" inputmode="numeric"></label>
+          </div>`).join('')}
+      </div>
+      <div class="row">
+        <div class="field"><span class="label">Spielfeld</span>
+          <div class="seg" role="group" aria-label="Spielfeldlänge">${LENGTHS.map(o=>`<button data-len="${o.n}" aria-pressed="${setup.len===o.n}">${o.l}</button>`).join('')}</div></div>
+        <div class="field"><span class="label">Zeit pro Runde</span>
+          <div class="seg" role="group" aria-label="Zeit pro Runde">${TIMES.map(s=>`<button data-time="${s}" aria-pressed="${setup.time===s}">${s} s</button>`).join('')}</div></div>
+      </div>
+      <div class="field"><span class="label">Wer beginnt?</span>
+        <div class="seg" role="group" aria-label="Wer beginnt">${t.slice(0,setup.teamCount).map((tm,i)=>`<button data-first="${i}" aria-pressed="${Math.min(setup.first||0,setup.teamCount-1)===i}">${esc(tm.name||'Team '+(i+1))}</button>`).join('')}</div></div>
+      <button class="btn big" id="startBtn">Spiel starten</button>
+    </section>
+    <aside class="card rules">
+      <h2>So geht's</h2>
+      <ol>
+        <li><b>Würfeln.</b> Die Augenzahl ist euer Einsatz: So viele Felder zieht ihr bei Erfolg vor.</li>
+        <li><b>Das Feld entscheidet,</b> wie der Begriff dargestellt wird: erklären, zeichnen oder pantomimisch.</li>
+        <li><b>Nur eine Person schaut aufs Handy</b> und deckt den Begriff auf. Dann läuft die Uhr.</li>
+        <li><b>Das eigene Team rät.</b> Richtig vor Ablauf der Zeit? Dann geht's vorwärts. Sonst bleibt ihr stehen.</li>
+        <li><b>Sternfelder:</b> Alle Teams raten gleichzeitig. Wer zuerst richtig liegt, zieht vor.</li>
+        <li>Wer zuerst das <b>Ziel</b> erreicht, gewinnt. Die Rolle wechselt jede Runde innerhalb des Teams.</li>
+      </ol>
+      <div class="legend">
+        ${['E','Z','P'].map(c=>`<span style="color:${CATS[c].hex}">${icon(c)}<span style="color:var(--ink);background:none;padding:0">${CATS[c].name}</span></span>`).join('')}
+        <span style="color:var(--cat-z)">${icon('star')}<span style="color:var(--ink);background:none;padding:0">Alle raten</span></span>
+      </div>
+      <p class="muted" style="margin:14px 0 0;font-size:.9rem">${WORDS.E.length + WORDS.Z.length + WORDS.P.length} schwere Begriffe, kein Begriff kommt doppelt, bis der Stapel leer ist.</p>
+    </aside>
+  </div>`;
+}
+function bindSetup(){
+  document.querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{ setup.teamCount=+b.dataset.tc; render(); });
+  document.querySelectorAll('[data-len]').forEach(b=>b.onclick=()=>{ setup.len=+b.dataset.len; render(); });
+  document.querySelectorAll('[data-time]').forEach(b=>b.onclick=()=>{ setup.time=+b.dataset.time; render(); });
+  document.querySelectorAll('[data-tn]').forEach(i=>i.oninput=()=>{ setup.teams[+i.dataset.tn].name=i.value; save(); });
+  document.querySelectorAll('[data-tm]').forEach(i=>i.oninput=()=>{ setup.teams[+i.dataset.tm].members=i.value; save(); });
+  document.querySelectorAll('[data-ts]').forEach(i=>i.oninput=()=>{ setup.teams[+i.dataset.ts].start=i.value; save(); });
+  document.querySelectorAll('[data-first]').forEach(b=>b.onclick=()=>{ setup.first=+b.dataset.first; render(); });
+  $('#startBtn').onclick = ()=>newGame();
+  const r = $('#resumeBtn'); if (r) r.onclick = ()=>{ const d = load(); S = d.S; if (S.phase==='timer') S.phase = 'timeout'; render(true); };
+}
+
+/* Spielbrett als Schlange */
+const COLS = 8, STEP = 70, TILE = 58, PAD = 8;
+function cellXY(i){
+  const r = Math.floor(i/COLS), k = i%COLS, c = r%2===0 ? k : COLS-1-k;
+  return { x: PAD + c*STEP + STEP/2, y: PAD + r*STEP + STEP/2 };
+}
+function boardSVG(){
+  const n = S.board.length, rows = Math.ceil(n/COLS);
+  const W = COLS*STEP + PAD*2, H = rows*STEP + PAD*2;
+  const pts = S.board.map((_,i)=>{ const p=cellXY(i); return `${p.x},${p.y}`; }).join(' ');
+  let tiles = '';
+  S.board.forEach((f,i)=>{
+    const p = cellXY(i), x = p.x-TILE/2, y = p.y-TILE/2;
+    const isStart = i===0, isGoal = i===n-1;
+    const fill = isGoal ? '#f5f0e6' : CATS[f.cat].hex;
+    tiles += `<g>
+      <rect x="${x}" y="${y+3}" width="${TILE}" height="${TILE}" rx="14" fill="#000" opacity=".28"/>
+      <rect x="${x}" y="${y}" width="${TILE}" height="${TILE}" rx="14" fill="${fill}"/>
+      ${isGoal ? `<text x="${p.x}" y="${p.y+6}" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="17" fill="#15233a">ZIEL</text>`
+        : `<use href="#i-${f.cat}" x="${p.x-12}" y="${p.y-14}" width="24" height="24" color="#111a2c" opacity=".85"/>
+           <text x="${x+7}" y="${y+TILE-6}" font-family="Figtree, sans-serif" font-weight="800" font-size="10" fill="#111a2c" opacity=".55">${isStart?'START':i}</text>`}
+      ${f.all ? `<circle cx="${x+TILE-6}" cy="${y+6}" r="11" fill="#111a2c"/><use href="#i-star" x="${x+TILE-14}" y="${y-2}" width="16" height="16" color="#f3b63a"/>`:''}
+    </g>`;
+  });
+  const pawns = S.teams.map((t,i)=>`<g class="pawn" id="pawn${i}"><circle r="11" fill="#0b1322" opacity=".45" cy="2"/><circle r="10" fill="${t.color}" stroke="#0b1322" stroke-width="2.5"/><circle r="4" fill="#fff" opacity=".55" cx="-3" cy="-3"/></g>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Spielbrett mit ${n} Feldern">
+    <polyline points="${pts}" fill="none" stroke="#2d4268" stroke-width="20" stroke-linejoin="round" stroke-linecap="round"/>
+    <polyline points="${pts}" fill="none" stroke="#3d5683" stroke-width="3" stroke-dasharray="2 9" stroke-linecap="round"/>
+    ${tiles}
+    <rect id="curring" class="curring" width="${TILE+10}" height="${TILE+10}" rx="18" fill="none" stroke="#f5f0e6" stroke-width="3"/>
+    ${pawns}
+  </svg>`;
+}
+const OFFS = [[-13,-13],[13,-13],[-13,13],[13,13]];
+function updatePawns(){
+  S.teams.forEach((t,i)=>{
+    const el = document.getElementById('pawn'+i); if (!el) return;
+    const p = cellXY(Math.min(t.pos, S.board.length-1));
+    const o = S.teams.filter(x=>x.pos===t.pos).length > 1 ? OFFS[i] : [0,0];
+    el.style.transform = `translate(${p.x+o[0]}px, ${p.y+o[1]}px)`;
+  });
+  const ring = $('#curring');
+  if (ring){ const p = cellXY(curTeam().pos); ring.setAttribute('x', p.x-TILE/2-5); ring.setAttribute('y', p.y-TILE/2-5); ring.setAttribute('stroke', curTeam().color); }
+}
+function renderScores(){
+  const last = S.board.length-1;
+  $('#scores').innerHTML = S.teams.map((t,i)=>`
+    <div class="score ${i===S.turn?'on':''}" style="--c:${t.color}">
+      <div class="nm"><i></i><span>${esc(t.name)}</span></div>
+      <div class="bar"><b style="width:${Math.round(t.pos/last*100)}%"></b></div>
+      <small>Feld ${t.pos} von ${last}</small>
+    </div>`).join('');
+}
+
+/* Aktionsfeld */
+function fieldInfo(){
+  const t = curTeam(), f = curField(), c = CATS[f.cat];
+  return `<div class="fieldinfo" style="--cc:${c.hex}">${icon(f.cat)}<div><strong>${c.name}</strong><span>${t.pos===0?'Startfeld':'Feld '+t.pos}</span>${f.all?`<div class="allbadge">${icon('star','').replace('<svg','<svg width="14" height="14"')} Alle Teams raten mit</div>`:''}</div></div>`;
+}
+function teamLine(){
+  const t = curTeam(), who = performer(t), c = CATS[curField().cat];
+  return `<div class="row" style="align-items:center;justify-content:space-between">
+    <span class="chip" style="--c:${t.color}"><i></i>${esc(t.name)} ist dran</span>
+    ${who?`<span class="muted">${c.who}: <strong style="color:var(--ink)">${esc(who)}</strong></span>`:''}</div>`;
+}
+function dieHTML(n, rolling){
+  const map = {1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+  const on = map[n]||[];
+  return `<div class="die ${rolling?'rolling':''}" id="die" aria-label="${n?'Würfel zeigt '+n:'Würfel'}">${Array.from({length:9},(_,i)=>`<i class="${on.includes(i)?'on':''}"></i>`).join('')}</div>`;
+}
+function setDie(n){ const d=$('#die'); if(!d) return; const map={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]}; [...d.children].forEach((p,i)=>p.className=map[n].includes(i)?'on':''); }
+
+function renderPanel(){
+  const p = $('#panel'); const t = curTeam(); const f = curField(); const c = CATS[f.cat];
+  const confirm = ui.confirmNew ? `<div class="confirm"><strong>Aktuelles Spiel beenden?</strong><span class="muted">Der Spielstand geht verloren.</span><div class="row"><button class="btn bad" id="cYes">Ja, neues Spiel</button><button class="btn sec" id="cNo">Weiterspielen</button></div></div>` : '';
+  let h = '';
+  switch (S.phase){
+    case 'roll':
+      h = `${teamLine()}${fieldInfo()}
+        <div class="dicebox">${dieHTML(S.dice||6,false)}<div class="stake">Würfeln<small>Die Augenzahl bestimmt, wie weit ihr bei Erfolg zieht.</small></div></div>
+        <button class="btn big" id="rollBtn">Würfeln</button>`;
+      break;
+    case 'rolling':
+      h = `${teamLine()}${fieldInfo()}<div class="dicebox">${dieHTML(S.dice||1,true)}<div class="stake">…<small>Der Würfel rollt</small></div></div><button class="btn big" disabled>Würfeln</button>`;
+      break;
+    case 'ready': {
+      const who = performer(t);
+      h = `${teamLine()}${fieldInfo()}
+        <div class="dicebox">${dieHTML(S.dice)}<div class="stake">+${S.dice} ${S.dice===1?'Feld':'Felder'}<small>bei Erfolg</small></div></div>
+        <div class="handover">${icon('hand')}<div><strong>Handy an ${who?esc(who):'eine Person aus '+esc(t.name)}.</strong><br><span class="muted">Alle anderen schauen weg.</span></div></div>
+        <button class="btn big" id="revealBtn">Begriff aufdecken</button>`;
+      break; }
+    case 'reveal':
+      h = `<div class="term" style="--cc:${CATS[S.cat].hex}"><div class="band">${icon(S.cat)} ${CATS[S.cat].name}${S.isAll?' · Alle raten':''}</div>
+          <div class="word">${esc(S.term)}</div><div class="rule">${CATS[S.cat].rule}</div></div>
+        <div class="row">
+          <button class="btn sec" id="swapBtn" ${S.swaps<1?'disabled':''}>${S.swaps<1?'Tausch verbraucht':'Kenne ich nicht · tauschen (1×)'}</button>
+          <button class="btn" id="goBtn">Uhr starten</button>
+        </div>`;
+      break;
+    case 'timer':
+      h = `<div class="timerwrap">
+          <div class="ring" id="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="var(--table-2)" stroke-width="12"/><circle id="ringArc" cx="60" cy="60" r="52" fill="none" stroke="${CATS[S.cat].hex}" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><div class="num" id="tnum">${S.time}</div></div>
+          <div class="stack" style="flex:1;min-width:160px;gap:8px">
+            <span class="label" style="color:${CATS[S.cat].hex}">${CATS[S.cat].name}${S.isAll?' · alle raten':' · '+esc(t.name)+' rät'}</span>
+            <button class="btn sec peek" id="peekBtn">Begriff spicken (gedrückt halten)</button>
+            <div class="peekout" id="peekOut" aria-live="off"></div>
+          </div></div>
+        ${S.cat==='Z' ? `<div class="pad"><canvas id="pad" aria-label="Zeichenfläche"></canvas><div class="tools">
+            <button class="sw" data-col="#1a2238" style="background:#1a2238" aria-pressed="true" aria-label="Schwarz"></button>
+            <button class="sw" data-col="#d9412f" style="background:#d9412f" aria-pressed="false" aria-label="Rot"></button>
+            <button class="sw" data-col="#2f6fd9" style="background:#2f6fd9" aria-pressed="false" aria-label="Blau"></button>
+            <button id="clearPad">Löschen</button></div></div>
+          <p class="muted" style="margin:0;font-size:.9rem">Zeichnet hier am Handy – oder ganz klassisch auf Papier.</p>` : ''}
+        ${S.isAll
+          ? `<span class="label">Wer hat's zuerst erraten?</span><div class="teampick">${S.teams.map((x,i)=>`<button data-win="${i}" style="--c:${x.color}"><i></i>${esc(x.name)}</button>`).join('')}</div><button class="btn bad" id="failBtn">Niemand · aufgeben</button>`
+          : `<div class="row"><button class="btn good" id="okBtn">Erraten!</button><button class="btn bad" id="failBtn">Aufgeben</button></div>`}`;
+      break;
+    case 'timeout':
+      h = `<div class="result"><div class="big no">Zeit abgelaufen</div>
+          <p class="muted">Der Begriff war</p><span class="wasterm">${esc(S.term)}</span></div>
+        <p class="muted" style="margin:0;text-align:center">Wurde er in der letzten Sekunde doch noch erraten?</p>
+        ${S.isAll
+          ? `<div class="teampick">${S.teams.map((x,i)=>`<button data-win="${i}" style="--c:${x.color}"><i></i>${esc(x.name)}</button>`).join('')}</div><button class="btn sec" id="failBtn">Nein, niemand</button>`
+          : `<div class="row"><button class="btn sec" id="okBtn">Ja, gerade noch</button><button class="btn" id="failBtn">Nein, weiter</button></div>`}`;
+      break;
+    case 'result': {
+      const ok = S.outcome!=null;
+      const w = ok ? S.teams[S.outcome] : null;
+      h = `<div class="result">${ok
+          ? `<div class="big ok">Erraten!</div><p><span class="chip" style="--c:${w.color}"><i></i>${esc(w.name)}</span> zieht ${S.dice} ${S.dice===1?'Feld':'Felder'} vor.</p>`
+          : `<div class="big no">Leider nicht</div><p class="muted">${esc(t.name)} bleibt stehen.</p>`}
+          <p class="muted" style="margin-bottom:0">Der Begriff war</p><span class="wasterm">${esc(S.term)}</span></div>
+        <button class="btn big" id="nextBtn" ${S.moving?'disabled':''}>${S.moving?'Spielfigur zieht …':'Nächstes Team: '+esc(S.teams[(S.turn+1)%S.teams.length].name)}</button>`;
+      break; }
+  }
+  p.innerHTML = confirm + `<div class="stack">${h}</div>`;
+  bindPanel();
+}
+
+function bindPanel(){
+  const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
+  on('cYes', ()=>{ ui.confirmNew=false; clearTimers(); S=null; try{localStorage.removeItem(STORE)}catch(e){} render(); window.scrollTo(0,0); });
+  on('cNo', ()=>{ ui.confirmNew=false; renderPanel(); });
+  on('rollBtn', roll);
+  on('revealBtn', ()=>{ S.cat = curField().cat; S.isAll = curField().all; S.term = draw(S.cat); S.phase='reveal'; render(); });
+  on('swapBtn', ()=>{ if (S.swaps>0){ S.swaps--; S.term = draw(S.cat); render(); } });
+  on('goBtn', startTimer);
+  on('okBtn', ()=>finish(S.turn));
+  on('failBtn', ()=>finish(null));
+  on('nextBtn', nextTurn);
+  document.querySelectorAll('[data-win]').forEach(b=>b.onclick=()=>finish(+b.dataset.win));
+  const peek = $('#peekBtn');
+  if (peek){
+    const show = e => { e.preventDefault(); $('#peekOut').textContent = S.term; };
+    const hide = () => { $('#peekOut').textContent = ''; };
+    peek.addEventListener('pointerdown', show); peek.addEventListener('pointerup', hide);
+    peek.addEventListener('pointerleave', hide); peek.addEventListener('pointercancel', hide);
+    peek.addEventListener('contextmenu', e=>e.preventDefault());
+  }
+  if ($('#pad')) setupPad();
+  if (S.phase==='timer') tick();
+}
+
+/* ---------------- Ablauf ---------------- */
+function roll(){
+  ensureAudio();
+  S.phase='rolling'; renderPanel();
+  let n = 0;
+  clearInterval(rollId);
+  rollId = setInterval(()=>{ setDie(1+Math.floor(Math.random()*6)); beep(300+Math.random()*200, .03, .03); if (++n>12){ clearInterval(rollId); S.dice = 1+Math.floor(Math.random()*6); S.phase='ready'; S.swaps=1; render(); beep(660,.12,.08); } }, 75);
+}
+function startTimer(){
+  ensureAudio();
+  try{ navigator.wakeLock && navigator.wakeLock.request('screen').catch(()=>{}); }catch(e){}
+  S.timerEnd = Date.now() + S.time*1000; S.phase='timer'; render();
+}
+let lastSec = null;
+function tick(){
+  clearInterval(timerId);
+  const run = ()=>{
+    if (S.phase!=='timer'){ clearInterval(timerId); return; }
+    const left = Math.max(0, (S.timerEnd - Date.now())/1000);
+    const sec = Math.ceil(left);
+    const num = $('#tnum'), arc = $('#ringArc'), ring = $('#ring');
+    if (num) num.textContent = sec;
+    if (arc) arc.setAttribute('stroke-dashoffset', (326.7*(1-left/S.time)).toFixed(1));
+    if (ring) ring.classList.toggle('hurry', sec<=10);
+    if (sec!==lastSec && sec<=5 && sec>0) beep(880,.08,.08);
+    lastSec = sec;
+    if (left<=0){ clearInterval(timerId); beep(220,.6,.15); setTimeout(()=>beep(180,.7,.15),250); S.phase='timeout'; render(); }
+  };
+  run(); timerId = setInterval(run, 100);
+}
+function finish(winner){
+  clearInterval(timerId);
+  S.outcome = winner; S.phase='result';
+  if (winner!=null){
+    beep(523,.12,.1); setTimeout(()=>beep(784,.18,.1),120);
+    const team = S.teams[winner], target = Math.min(team.pos + S.dice, S.board.length-1);
+    S.moving = true; render();
+    clearInterval(moveId);
+    moveId = setInterval(()=>{
+      if (team.pos < target){ team.pos++; updatePawns(); renderScores(); beep(500+team.pos*6,.04,.04); }
+      if (team.pos >= target){
+        clearInterval(moveId); S.moving=false;
+        if (team.pos >= S.board.length-1){ S.screen='win'; S.winner=winner; setTimeout(()=>render(),400); return; }
+        render();
+      }
+    }, 280);
+  } else render();
+}
+function nextTurn(){
+  const t = curTeam(); t.who++;
+  S.turn = (S.turn+1) % S.teams.length;
+  if (S.turn===0) S.round++;
+  S.phase='roll'; S.term=null; S.outcome=null; S.isAll=false;
+  render();
+  if (window.innerWidth < 960) $('#board').scrollIntoView({behavior:'smooth', block:'start'});
+}
+function clearTimers(){ clearInterval(timerId); clearInterval(rollId); clearInterval(moveId); }
+
+/* ---------------- Zeichenfläche ---------------- */
+function setupPad(){
+  const cv = $('#pad'), ctx = cv.getContext('2d');
+  const dpr = window.devicePixelRatio||1, r = cv.getBoundingClientRect();
+  cv.width = r.width*dpr; cv.height = r.height*dpr; ctx.scale(dpr,dpr);
+  ctx.lineCap='round'; ctx.lineJoin='round'; ctx.lineWidth=4; ctx.strokeStyle='#1a2238';
+  let drawing=false, last=null;
+  const pos = e => { const b = cv.getBoundingClientRect(); return {x:e.clientX-b.left, y:e.clientY-b.top}; };
+  cv.onpointerdown = e => { drawing=true; last=pos(e); cv.setPointerCapture(e.pointerId); ctx.beginPath(); ctx.arc(last.x,last.y,2,0,7); ctx.fillStyle=ctx.strokeStyle; ctx.fill(); };
+  cv.onpointermove = e => { if(!drawing) return; const p=pos(e); ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p; };
+  cv.onpointerup = cv.onpointercancel = () => { drawing=false; };
+  $('#clearPad').onclick = () => ctx.clearRect(0,0,cv.width,cv.height);
+  document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{ ctx.strokeStyle=b.dataset.col; document.querySelectorAll('.sw').forEach(x=>x.setAttribute('aria-pressed', x===b)); });
+}
+
+/* ---------------- Ton ---------------- */
+function ensureAudio(){ try{ if(!audio) audio = new (window.AudioContext||window.webkitAudioContext)(); if (audio.state==='suspended') audio.resume(); }catch(e){} }
+function beep(freq, dur, vol){
+  if (!audio) return;
+  try{ const o = audio.createOscillator(), g = audio.createGain(); o.type='triangle'; o.frequency.value=freq;
+    g.gain.setValueAtTime(vol, audio.currentTime); g.gain.exponentialRampToValueAtTime(.0001, audio.currentTime+dur);
+    o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime+dur+.02); }catch(e){}
+}
+
+/* ---------------- Sieg ---------------- */
+function winView(){
+  const w = S.teams[S.winner];
+  const order = S.teams.map((t,i)=>({...t,i})).sort((a,b)=>b.pos-a.pos);
+  const conf = Array.from({length:46},(_,i)=>`<i style="left:${Math.random()*100}%;background:${[...TEAM_COLORS,'#4f8ff7','#f3b63a','#f06b5b'][i%7]};animation-duration:${2+Math.random()*2.5}s;animation-delay:${Math.random()*1.2}s"></i>`).join('');
+  return `<section class="card win" style="--c:${w.color}"><div class="confetti" aria-hidden="true">${conf}</div>
+    <span class="label">Nach ${S.round} ${S.round===1?'Runde':'Runden'}</span>
+    <div class="crown">${esc(w.name)}<br>gewinnt!</div>
+    <ol>${order.map(t=>`<li><strong style="color:${t.color}">${esc(t.name)}</strong> <span class="muted">· Feld ${t.pos}</span></li>`).join('')}</ol>
+    <div class="row"><button class="btn" id="againBtn">Revanche</button><button class="btn sec" id="setupBtn">Teams ändern</button></div>
+  </section>`;
+}
+function bindWin(){
+  $('#againBtn').onclick = newGame;
+  $('#setupBtn').onclick = ()=>{ S=null; try{localStorage.removeItem(STORE)}catch(e){} render(); };
+}
+
+$('#menuBtn').onclick = ()=>{ ui.confirmNew = true; renderPanel(); $('#panel').scrollIntoView({behavior:'smooth', block:'start'}); };
+
+/* ---------------- Start ---------------- */
+/* Spiele aus der alten Version: alles, was nicht mehr im Stapel liegt, wurde schon gespielt. */
+function absorbOldDecks(){
+  S.played = S.played || {E:[],Z:[],P:[]};
+  ['E','Z','P'].forEach(k=>{
+    const add = w => { if (!hist[k].includes(w)) hist[k].push(w); if (!S.played[k].includes(w)) S.played[k].push(w); };
+    const deck = S.decks && S.decks[k];
+    if (deck && deck.length && deck.every(w=>WORDS[k].includes(w))){
+      const left = new Set(deck);
+      WORDS[k].forEach(w=>{ if (!left.has(w)) add(w); });
+    }
+    if (S.term && WORDS[k].includes(S.term)) add(S.term);
+  });
+  S.decks = null;
+  saveHist();
+}
+function start(data){
+  const d = (data && data.setup) ? data : load();
+  if (d && d.setup) setup = d.setup;
+  if (data && data.S) S = data.S;
+  if (data && data.hist) ['E','Z','P'].forEach(k=>{ hist[k] = [...new Set([...(hist[k]||[]), ...(data.hist[k]||[])])]; });
+  if (!S){ const saved = load(); if (saved && saved.S && saved.S.screen==='game') S = saved.S; }
+  if (S) absorbOldDecks();
+  if (S && S.phase==='timer' && Date.now() > S.timerEnd) S.phase='timeout';
+  if (S && (S.phase==='rolling')) S.phase='roll';
+  if (S && S.moving) S.moving=false;
+  render(true);
+}
+start({});
+</script>
+
+
+</body>
+</html>

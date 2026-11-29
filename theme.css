@@ -64,3 +64,44 @@ a.back{width:auto;padding:0 14px;border-radius:999px;color:var(--mut);text-decor
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .pl{border-top:5px solid var(--p1)}.pl.p2{border-top-color:var(--p2)}
 .install{border:1px solid var(--gold)}
+
+/* ====== Design 2: verspielter, persönlicher Look ====== */
+:root{--display:"Lilita One","Outfit",system-ui,sans-serif}
+h1,.top h1,.tile b,.mode b,.hand b,.card .t,.sec,.letter,.timer,.ans,.turn{font-family:var(--display);font-weight:400;letter-spacing:.2px}
+h1.big{font-size:clamp(38px,11vw,56px);line-height:1;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+h1.big span{-webkit-text-stroke:0}
+/* Kacheln als hochformatige Spielkarten */
+.games{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:560px){.games{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{aspect-ratio:3/4;min-height:0;padding:14px 12px 12px;border-radius:26px;border:3px solid rgba(255,255,255,.22);justify-content:flex-end;gap:6px}
+.tile .e{position:absolute;top:14%;left:50%;transform:translateX(-50%) rotate(-6deg);width:auto;height:auto;background:none;box-shadow:none;font-size:clamp(52px,16vw,74px);filter:drop-shadow(0 8px 10px rgba(0,0,0,.35));-webkit-backdrop-filter:none;backdrop-filter:none;transition:transform .2s}
+.tile:hover .e,.tile:focus-visible .e{transform:translateX(-50%) rotate(4deg) scale(1.06)}
+.tile b{font-size:clamp(18px,5.2vw,22px);line-height:1.05;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.tile small{-webkit-line-clamp:2;font-size:11.5px}
+.tile .free{position:absolute;top:10px;right:10px;margin:0;font-size:10.5px;padding:3px 8px;background:rgba(255,255,255,.92);color:#1c1640;border:0;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile::after{width:140px;height:140px;right:-40px;bottom:auto;top:-40px;background:rgba(255,255,255,.12)}
+.sec{font-size:22px}
+/* Signatur im Stil einer Handschrift */
+.sig{font-family:"Caveat",cursive;font-size:24px;color:var(--mut);transform:rotate(-3deg);display:inline-block}
+/* Im Spiel: Farbe des Spiels füllt den Bildschirm, Karten werden weiß */
+body.ingame{background:var(--g1)}
+body.ingame::before{background:radial-gradient(circle,var(--g2),transparent 65%);opacity:.9}
+body.ingame::after{background:radial-gradient(circle,rgba(255,255,255,.35),transparent 60%);opacity:.25}
+body.ingame .wrap{position:relative}
+body.ingame .card:not(.keep){background:#fff!important;color:var(--g2);border:0;box-shadow:0 22px 50px rgba(0,0,0,.35)}
+body.ingame .card:not(.keep)::before{display:none}
+body.ingame .card:not(.keep) .k,body.ingame .card:not(.keep) .h{color:#6b6390;opacity:1}
+body.ingame .card:not(.keep) .t{color:var(--g2)}
+body.ingame .note,body.ingame .cnt{color:rgba(255,255,255,.85)}
+body.ingame .hand{color:#fff}
+body.ingame .hand b{background:none;-webkit-text-fill-color:#fff;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+body.ingame .top h1{text-shadow:0 2px 0 rgba(0,0,0,.25)}
+body.ingame .back{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.3)}
+body.ingame .alt,body.ingame .rk,body.ingame .grid2 button,body.ingame .chips button,body.ingame .opts button,body.ingame .two button{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.28);color:#fff}
+body.ingame .go{background:#fff;color:var(--g2);box-shadow:0 10px 26px rgba(0,0,0,.25)}
+body.ingame .score li{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.25)}
+body.ingame .score li.win{background:#fff;color:var(--g2)}
+body.ingame .score li.win .d{color:#6b6390}
+body.ingame .sparkle{position:fixed;color:#fff;opacity:.7;pointer-events:none;z-index:0;animation:twinkle 2.4s ease-in-out infinite}
+@keyframes twinkle{50%{opacity:.15;transform:scale(.7) rotate(20deg)}}
+body.ingame .card:not(.keep) .t{font-size:clamp(30px,9vw,44px);line-height:1.08}

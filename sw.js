@@ -1,6 +1,6 @@
 // Offline-Speicher: Die App selbst startet auch ohne Internet. Bild-KI-Anfragen gehen immer direkt ins Netz.
-const CACHE = "bietduell-v32";
-const FILES = ["./", "./index.html", "./duell.html", "./party/", "./party/index.html", "./party/words.js", "./party/cards.js", "./party/films.js", "./party/decoys.js", "./party/spicy.js", "./party/more.js", "./duo/", "./duo/index.html", "./duo/lists.js", "./duo/tiktok.js", "./theme.css", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
+const CACHE = "bietduell-v34";
+const FILES = ["./", "./index.html", "./duell.html", "./party/", "./party/index.html", "./party/words.js", "./party/cards.js", "./party/films.js", "./party/decoys.js", "./party/spicy.js", "./party/more.js", "./duo/", "./duo/index.html", "./duo/lists.js", "./duo/tiktok.js", "./brett/", "./brett/index.html", "./brett/begriffe.html", "./brett/hits.html", "./brett/songs.js", "./brett/ludo.html", "./brett/muehle.html", "./brett/wuerfelpoker.html", "./theme.css", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

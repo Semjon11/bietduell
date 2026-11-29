@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brettspiele</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0c0a1d">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--txt:#f3f1ff;--mut:#a9a3cc;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;color:var(--txt);min-height:100vh;-webkit-tap-highlight-color:transparent}
+.wrap{max-width:720px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+h1.big{font-size:clamp(30px,8vw,44px);margin:6px 0 2px;letter-spacing:-.5px}
+.sub{color:var(--mut);margin:0 0 16px;line-height:1.5}
+.games{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+a.tile{display:flex;flex-direction:column;color:#fff;text-decoration:none;text-align:left}
+
+.free{display:inline-block;border-radius:999px;font-weight:700}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Lilita+One&family=Caveat:wght@600;700&display=swap">
+<link rel="stylesheet" href="../theme.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" href="../">← Menü</a></div>
+  <h1 class="big">🎲 <span>Brett</span>spiele</h1>
+  <p class="sub">Gesellschaftsspiele-Klassiker für einen Abend mit Freund:innen – alle auf einem Handy, gratis und ohne Anmeldung.</p>
+  <div class="games">
+    <a class="tile" href="begriffe.html" style="background:linear-gradient(135deg,#4f8ff7,#f06b5b)"><span class="e">🗣️</span><span><b>Begriffsrallye</b><small>Erklären, Zeichnen, Pantomime – Teams würfeln übers Spielbrett. Mit richtig schweren Begriffen.</small><span class="free">2–4 Teams</span></span></a>
+    <a class="tile" href="hits.html" style="background:linear-gradient(135deg,#a855f7,#db2777)"><span class="e">🎵</span><span><b>Hit-Zeitreise</b><small>Ein Song läuft – ordne ihn richtig in deinen Zeitstrahl ein. Wer kennt die Jahre?</small><span class="free">2–6 Personen</span></span></a>
+    <a class="tile" href="ludo.html" style="background:linear-gradient(135deg,#ef4444,#f59e0b)"><span class="e">🎯</span><span><b>Ärger-Rennen</b><small>Nach den Regeln von „Mensch ärgere dich nicht“ – rausschmeißen erlaubt!</small><span class="free">2–4 · auch gegen Computer</span></span></a>
+    <a class="tile" href="muehle.html" style="background:linear-gradient(135deg,#a16207,#451a03)"><span class="e">⚪</span><span><b>Mühle</b><small>Der Klassiker: Steine setzen, ziehen, springen – und Mühlen bauen.</small><span class="free">2 · auch gegen Computer</span></span></a>
+    <a class="tile" href="wuerfelpoker.html" style="background:linear-gradient(135deg,#16a34a,#0e7490)"><span class="e">🎲</span><span><b>Würfelpoker</b><small>Fünf Würfel, drei Würfe, ein Spielblock: Full House, Straße, Fünfling!</small><span class="free">1–6 Personen</span></span></a>
+  </div>
+</div>
+</body>
+</html>

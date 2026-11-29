@@ -30,7 +30,7 @@ a.mode::before{content:"";position:absolute;inset:0;background:radial-gradient(1
 a.mode::after{content:"›";position:absolute;right:18px;top:50%;transform:translateY(-50%);font-size:34px;font-weight:300;opacity:.7}
 a.mode:active{transform:scale(.97)}
 a.mode:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-a.mode:nth-of-type(2){animation-delay:.08s}a.mode:nth-of-type(3){animation-delay:.16s}
+a.mode:nth-of-type(2){animation-delay:.08s}a.mode:nth-of-type(3){animation-delay:.16s}a.mode:nth-of-type(4){animation-delay:.24s}
 @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
 .mode .e{flex:none;width:66px;height:66px;display:grid;place-items:center;font-size:36px;border-radius:20px;background:rgba(255,255,255,.22);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
 .mode .txt{padding-right:22px}
@@ -40,6 +40,7 @@ a.mode:nth-of-type(2){animation-delay:.08s}a.mode:nth-of-type(3){animation-delay
 .duell{background:linear-gradient(135deg,#ffb020,#ff6a3d)}
 .party{background:linear-gradient(135deg,#ff4d8d,#7c3aed)}
 .duo{background:linear-gradient(135deg,#22b8f0,#1e3a8a)}
+.brett{background:linear-gradient(135deg,#22c55e,#0f766e)}
 .perks{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:4px}
 .perks span{font-size:12px;color:var(--mut);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);padding:6px 10px;border-radius:999px}
 .install{display:flex;gap:12px;align-items:center;border-radius:20px;padding:12px 14px}
@@ -47,24 +48,64 @@ a.mode:nth-of-type(2){animation-delay:.08s}a.mode:nth-of-type(3){animation-delay
 .install div{flex:1;font-size:14px;color:var(--mut)}.install b{color:var(--txt)}
 button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 14px;background:var(--gold);color:#241a00;cursor:pointer}
 .hidden{display:none!important}
+/* Schriftzug im Sticker-Look */
+.wordmark{position:relative;display:inline-flex;flex-direction:column;align-items:center;line-height:.9;transform:rotate(-4deg);margin-top:6px}
+.wordmark span{font-family:"Lilita One",system-ui,sans-serif;font-size:clamp(52px,15vw,78px);color:#fff;letter-spacing:1px;
+  text-shadow:0 0 0 #000,3px 3px 0 #ff5d8f,6px 6px 0 #7c3aed,9px 9px 18px rgba(0,0,0,.45);-webkit-text-stroke:2px #1a1033;paint-order:stroke fill}
+.wordmark .w2{color:#ffd23f;margin-top:-4px;margin-left:34px}
+.spk{position:absolute;font-style:normal;color:#fff;animation:tw 2.4s ease-in-out infinite}
+.spk.s1{top:-8px;left:-22px;font-size:20px}.spk.s2{top:30%;right:-26px;font-size:16px;animation-delay:.6s}.spk.s3{bottom:-6px;left:4px;font-size:13px;animation-delay:1.2s}
+@keyframes tw{50%{opacity:.2;transform:scale(.6) rotate(25deg)}}
+.sig{font-family:"Caveat",cursive;font-size:26px;color:#c9c2ee;transform:rotate(-3deg);margin:6px 0 0}
+.hello{margin:10px 0 0;font-size:18px;font-weight:700}
+.hello button{background:none;color:#ffd23f;padding:0 4px;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.hello input{width:150px;display:inline-block;padding:8px 12px;border-radius:999px;margin-left:6px}
+.mode b{font-family:"Lilita One",system-ui,sans-serif;font-weight:400;font-size:27px;letter-spacing:.3px;text-shadow:0 2px 0 rgba(0,0,0,.25)}
+.mode .e{width:74px;height:74px;font-size:42px;border-radius:22px;transform:rotate(-6deg);box-shadow:inset 0 2px 0 rgba(255,255,255,.45),0 10px 22px rgba(0,0,0,.25)}
+a.mode:hover .e{transform:rotate(4deg) scale(1.05)}
+.mode .e{transition:transform .2s}
+/* Intro beim Öffnen */
+#intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:linear-gradient(150deg,#7c3aed,#ff4d8d 60%,#ffb020);transition:opacity .45s,visibility .45s}
+#intro.out{opacity:0;visibility:hidden}
+#intro .wordmark{animation:boing .8s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes boing{from{transform:scale(.2) rotate(-20deg);opacity:0}to{transform:rotate(-4deg);opacity:1}}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Lilita+One&family=Caveat:wght@600;700&display=swap">
 <link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<div id="intro" aria-hidden="true"><div class="wordmark"><span class="w1">SPIELE</span><span class="w2">ABEND</span></div></div>
 <div class="wrap">
   <div class="hero">
-    <div class="logo" aria-hidden="true">🎲</div>
-    <h1>Spiele<span>abend</span></h1>
-    <p class="sub">Was spielt ihr heute?</p>
+    <div class="wordmark" aria-label="Spieleabend"><span class="w1">SPIELE</span><span class="w2">ABEND</span><i class="spk s1">✦</i><i class="spk s2">✦</i><i class="spk s3">✦</i></div>
+    <div class="sig">by Semjon</div>
+    <p class="hello" id="hello"></p>
   </div>
   <a class="mode duell" href="duell.html"><span class="e">💰</span><span class="txt"><b>Bietduell</b><small>Zu zweit Upgrades ersteigern und das beste Bild bauen – oder die stärkste Fußball-Aufstellung.</small><span class="tag">2 Personen</span></span></a>
   <a class="mode party" href="party/"><span class="e">🎉</span><span class="txt"><b>Partyspiele</b><small>Imposter, Filmszene, Stirnraten, Zeichnen &amp; Raten, Heiße Bombe, Werwolf und mehr.</small><span class="tag">16 Spiele · 2–20 Personen</span></span></a>
   <a class="mode duo" href="duo/"><span class="e">⚔️</span><span class="txt"><b>1 gegen 1</b><small>TikTok-Duelle: Blind Ranking, Tiki-Taka-Toe, Tauziehen, Bloß nicht! und Klassiker.</small><span class="tag">13 Duelle</span></span></a>
+  <a class="mode brett" href="brett/"><span class="e">🎲</span><span class="txt"><b>Brettspiele</b><small>Begriffsrallye (wie Activity), Hit-Zeitreise (wie Hitster), Ärger-Rennen, Mühle und Würfelpoker.</small><span class="tag">5 Klassiker · neu</span></span></a>
   <div class="perks"><span>✅ Gratis</span><span>🚫 Keine Werbung</span><span>🔓 Ohne Anmeldung</span><span>📱 Ein Handy reicht</span></div>
   <div class="box install hidden" id="installBox"><img src="icon-192.png" alt=""><div id="installTxt"><b>Als App installieren</b><br>Mit eigenem Icon am Startbildschirm.</div><button id="installBtn">📲 Installieren</button></div>
 </div>
 <script>
+// Intro nur einmal pro Sitzung
+(function () { const i = document.getElementById("intro"); let seen = false; try { seen = sessionStorage.getItem("pz_intro"); sessionStorage.setItem("pz_intro", "1"); } catch {}
+  if (seen || matchMedia("(prefers-reduced-motion: reduce)").matches) { i.remove(); return; } setTimeout(() => { i.classList.add("out"); setTimeout(() => i.remove(), 500); }, 1100); })();
+// persönliche Begrüßung
+function hello() {
+  const h = document.getElementById("hello"); let me = ""; try { me = localStorage.getItem("pz_me") || ""; } catch {}
+  const hr = new Date().getHours(), gruss = hr < 11 ? "Guten Morgen" : hr < 18 ? "Servus" : "Guten Abend";
+  if (me) h.innerHTML = gruss + ", <b>" + me.replace(/[<>&]/g, "") + "</b>! 👋 Was spielen wir heute? <button onclick='askName()' aria-label='Namen ändern'>✎</button>";
+  else h.innerHTML = gruss + "! 👋 <button onclick='askName()'>Wie heißt du?</button>";
+}
+function askName() {
+  const h = document.getElementById("hello");
+  h.innerHTML = "Ich bin <input id='meIn' maxlength='16' placeholder='dein Name' autocomplete='given-name'> <button onclick='saveName()'>OK</button>";
+  const i = document.getElementById("meIn"); try { i.value = localStorage.getItem("pz_me") || ""; } catch {} i.focus(); i.onkeydown = e => { if (e.key === "Enter") saveName(); };
+}
+function saveName() { const v = document.getElementById("meIn").value.trim(); try { localStorage.setItem("pz_me", v); } catch {} hello(); }
+hello();
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 (function () {
   if (matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) return;

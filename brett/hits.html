@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hit-Zeitreise</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0c0a1d">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#0c0a1d;--card:#1e1b33;--card2:#29254a;--txt:#f3f1ff;--mut:#a9a3cc;--gold:#ffd23f;--ok:#4ade80;--bad:#f87171;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;color:var(--txt);font-family:system-ui,sans-serif;min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 16px;background:var(--card2);color:var(--txt);font-weight:700}
+button:disabled{opacity:.4}
+input{font:inherit;padding:12px;border-radius:12px;color:var(--txt);width:100%}
+.wrap{max-width:640px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}.top h1{flex:1;margin:0;font-size:24px}
+.box{padding:16px;margin-bottom:14px}
+.note{color:var(--mut);font-size:14px;line-height:1.5}
+.go{width:100%;font-size:20px;padding:16px;background:linear-gradient(135deg,var(--gold),#ff9f1c);color:#241a00;margin-top:10px}
+.alt{width:100%;margin-top:10px}
+.seg{display:flex;gap:6px}.seg button{flex:1}.seg .on{color:#241a00}
+.lbl{font-size:13px;color:var(--mut);margin:14px 0 6px}
+.plist{display:grid;gap:8px}.plist .pr{display:flex;gap:8px}
+.who{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.who b{font-size:22px}.tok{font-size:15px;color:var(--gold);font-weight:800}
+.player{background:linear-gradient(135deg,#7c3aed,#db2777);border-radius:999px;padding:6px 14px;font-weight:800}
+/* Plattenspieler */
+.deck{display:grid;place-items:center;margin:8px 0 4px}
+.vinyl{width:min(62vw,230px);aspect-ratio:1;border-radius:50%;background:repeating-radial-gradient(circle,#111 0 2px,#1c1c1c 2px 4px);position:relative;box-shadow:0 18px 40px #000a,inset 0 0 0 6px #000}
+.vinyl::after{content:"";position:absolute;inset:36%;border-radius:50%;background:conic-gradient(from 0deg,#ff5d8f,#ffd23f,#38c6ff,#a78bfa,#ff5d8f);box-shadow:0 0 0 4px #000}
+.vinyl.spin{animation:spin 1.8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.vinyl img{position:absolute;inset:36%;width:28%;height:28%;border-radius:50%;z-index:1;object-fit:cover}
+.eq{display:flex;gap:4px;justify-content:center;height:28px;align-items:flex-end;margin-top:10px}
+.eq i{width:6px;border-radius:3px;background:var(--gold);height:20%;animation:eq .9s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:.15s}.eq i:nth-child(3){animation-delay:.3s}.eq i:nth-child(4){animation-delay:.45s}.eq i:nth-child(5){animation-delay:.6s}
+.eq.off i{animation:none;height:15%}
+@keyframes eq{50%{height:100%}}
+/* Zeitstrahl */
+.line{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.song{display:flex;gap:10px;align-items:center;background:var(--card2);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:8px 10px}
+.song .y{font-weight:900;font-size:22px;color:var(--gold);min-width:58px;text-align:center}
+.song small{display:block;color:var(--mut);font-size:12px}
+.song b{font-size:14px}
+.slot{border:2px dashed rgba(255,210,63,.55);background:rgba(255,210,63,.08);color:var(--gold);border-radius:12px;padding:10px;font-size:14px}
+.slot:active{background:rgba(255,210,63,.25)}
+.reveal{text-align:center}
+.reveal img{width:150px;height:150px;border-radius:16px;box-shadow:0 14px 34px #000a;margin:6px auto 10px;display:block}
+.reveal .yr{font-size:64px;font-weight:900;line-height:1;background:linear-gradient(90deg,#ffd23f,#ff5d8f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.verdict{font-size:26px;font-weight:900;margin:8px 0}.verdict.ok{color:var(--ok)}.verdict.no{color:var(--bad)}
+.btns{display:flex;gap:10px}.btns>*{flex:1}
+.hidden{display:none!important}
+.score{list-style:none;padding:0;margin:0}.score li{display:flex;justify-content:space-between;padding:10px 12px;margin-bottom:6px;border-radius:12px;font-weight:700}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Lilita+One&family=Caveat:wght@600;700&display=swap">
+<link rel="stylesheet" href="../theme.css">
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="songs.js"></script>
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const KEY = "brett_hits";
+const view = h => { $("#app").innerHTML = h; scrollTo(0, 0); };
+let G = null, audio = null, ac = null;
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(G)); } catch {} };
+function beep(f, d = .1, v = .12) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); const o = ac.createOscillator(), g = ac.createGain();
+  o.frequency.value = f; g.gain.setValueAtTime(v, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d); o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime + d); } catch {} }
+const topBar = t => `<div class="top"><button class="back" onclick="leave()">←</button><h1>${t}</h1></div>`;
+function leave() { stopAudio(); if (G && G.phase !== "end" && G.phase !== "setup") { if (!confirm("Zurück zu den Brettspielen? Das Spiel bleibt gespeichert.")) return; } location.href = "./"; }
+
+/* ===== Hörprobe über die öffentliche iTunes-Suche ===== */
+const cache = (() => { try { return JSON.parse(localStorage.getItem(KEY + "_cache") || "{}"); } catch { return {}; } })();
+async function findPreview(s) {
+  const k = s[0] + "|" + s[1]; if (cache[k]) return cache[k];
+  let r;
+  try {
+    if (s[3]) { r = (await (await fetch(`https://itunes.apple.com/lookup?id=${s[3]}&country=AT`)).json()).results[0]; }
+    if (!r || !r.previewUrl) {
+      const q = encodeURIComponent(s[0].split(" & ")[0] + " " + s[1].replace(/\(.*?\)/g, ""));
+      const j = await (await fetch(`https://itunes.apple.com/search?term=${q}&entity=song&limit=5&country=AT`)).json();
+      r = j.results.find(x => x.previewUrl);
+    }
+  } catch { r = null; }
+  if (!r || !r.previewUrl) return null;
+  const out = { url: r.previewUrl, art: (r.artworkUrl100 || "").replace("100x100", "300x300") };
+  cache[k] = out; try { localStorage.setItem(KEY + "_cache", JSON.stringify(cache)); } catch {}
+  return out;
+}
+function stopAudio() { if (audio) { audio.pause(); audio = null; } }
+
+/* ===== Start ===== */
+function setup() {
+  stopAudio();
+  const names = (() => { try { return JSON.parse(localStorage.getItem(KEY + "_names") || "null"); } catch { return null; } })() || ["Spieler:in 1", "Spieler:in 2"];
+  const saved = (() => { try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch { return null; } })();
+  view(`${topBar("🎵 Hit-Zeitreise")}
+    ${saved && saved.phase && saved.phase !== "end" ? `<div class="box"><b>Ein Spiel läuft noch.</b><button class="go" onclick="resume()">Weiterspielen</button></div>` : ""}
+    <div class="box"><p class="note" style="margin-top:0">Ein Song läuft – aber Titel und Jahr bleiben geheim. Ordne ihn richtig in deinen <b>Zeitstrahl</b> ein. Wer zuerst die Zielanzahl an Karten hat, gewinnt. Nennst du Titel <b>und</b> Interpret, gibt's eine 🪙 Münze – damit kannst du einen Song überspringen.</p>
+      <div class="lbl">Mitspieler:innen</div><div class="plist" id="pl">${names.map((n, i) => `<div class="pr"><input value="${esc(n)}" maxlength="16" aria-label="Name ${i + 1}">${i > 1 ? `<button onclick="this.parentNode.remove()" aria-label="entfernen">✕</button>` : ""}</div>`).join("")}</div>
+      <button class="alt" onclick="addP()">＋ Person dazu</button>
+      <div class="lbl">Karten zum Sieg</div><div class="seg">${[5, 8, 10].map(n => `<button class="${n === 8 ? "on" : ""}" onclick="[...this.parentNode.children].forEach(b=>b.classList.toggle('on',b===this))">${n}</button>`).join("")}</div>
+      <button class="go" onclick="start()">Los geht's 🎶</button></div>
+    <p class="note">Die Hörproben (30 Sekunden) kommen von Apple Music bzw. iTunes und brauchen Internet. Lauter drehen!</p>`);
+}
+function addP() { if (document.querySelectorAll("#pl .pr").length >= 6) return; const d = document.createElement("div"); d.className = "pr";
+  d.innerHTML = `<input value="Spieler:in ${document.querySelectorAll("#pl .pr").length + 1}" maxlength="16"><button onclick="this.parentNode.remove()" aria-label="entfernen">✕</button>`; $("#pl").appendChild(d); }
+function start() {
+  const names = [...document.querySelectorAll("#pl input")].map(i => i.value.trim()).filter(Boolean);
+  if (names.length < 2) { alert("Mindestens zwei Personen."); return; }
+  try { localStorage.setItem(KEY + "_names", JSON.stringify(names)); } catch {}
+  const goal = +document.querySelector(".seg .on").textContent;
+  const deck = shuffle(SONGS.map((_, i) => i));
+  G = { goal, turn: 0, deck, players: names.map(n => ({ n, line: [deck.pop()], tok: 2 })), phase: "turn", cur: null };
+  save(); turn();
+}
+function resume() { try { G = JSON.parse(localStorage.getItem(KEY)); } catch { G = null; } if (!G) return setup(); G.phase = "turn"; turn(); }
+
+/* ===== Zug ===== */
+const P = () => G.players[G.turn];
+const sorted = p => p.line.slice().sort((a, b) => SONGS[a][2] - SONGS[b][2]);
+function songRow(i) { const s = SONGS[i]; return `<div class="song"><div class="y">${s[2]}</div><div><b>${esc(s[1])}</b><small>${esc(s[0])}</small></div></div>`; }
+function turn() {
+  stopAudio(); G.phase = "turn"; save();
+  const p = P();
+  view(`${topBar("🎵 Hit-Zeitreise")}<div class="box"><div class="who"><span class="player">${esc(p.n)} ist dran</span><span class="tok">🪙 ${p.tok}</span></div>
+    <p class="note">Gib das Handy an ${esc(p.n)} – oder legt es in die Mitte, alle dürfen mithören.</p>
+    <button class="go" onclick="play()">▶ Nächsten Song abspielen</button></div>
+    <div class="box"><b>Zeitstrahl von ${esc(p.n)}</b> <span class="note">(${p.line.length}/${G.goal})</span><div class="line">${sorted(p).map(songRow).join("")}</div></div>
+    ${board()}`);
+}
+function board() {
+  return `<div class="box"><b>Spielstand</b><ul class="score" style="margin-top:8px">${G.players.map((x, i) => `<li style="background:${i === G.turn ? "rgba(255,210,63,.15)" : "rgba(255,255,255,.05)"}"><span>${esc(x.n)}</span><span>${"🎴".repeat(Math.min(x.line.length, 10))} ${x.line.length}/${G.goal} · 🪙${x.tok}</span></li>`).join("")}</ul></div>`;
+}
+async function play() {
+  if (!G.deck.length) G.deck = shuffle(SONGS.map((_, i) => i).filter(i => !G.players.some(p => p.line.includes(i))));
+  G.cur = G.deck.pop(); G.phase = "play"; save();
+  view(`${topBar("🎵 Hit-Zeitreise")}<div class="box"><div class="deck"><div class="vinyl" id="vin"></div></div><div class="eq off" id="eq"><i></i><i></i><i></i><i></i><i></i></div>
+    <p class="note" id="st" style="text-align:center">Song wird geladen …</p>
+    <div class="btns"><button id="pp" onclick="toggle()" disabled>⏸ Pause</button>${P().tok > 0 ? `<button onclick="skip()">🪙 Überspringen</button>` : ""}</div></div>
+    <div class="box"><b>Wo gehört der Song hin?</b><p class="note" style="margin:4px 0 0">Tipp auf die passende Lücke in deinem Zeitstrahl.</p><div class="line" id="slots"></div></div>`);
+  const p = P(), s = sorted(p);
+  $("#slots").innerHTML = [...s.map((i, k) => `<button class="slot" onclick="place(${k})">⬆ ${k === 0 ? "Vor " + SONGS[i][2] : "Zwischen " + SONGS[s[k - 1]][2] + " und " + SONGS[i][2]}</button>${songRow(i)}`), `<button class="slot" onclick="place(${s.length})">⬇ Nach ${SONGS[s[s.length - 1]][2]}</button>`].join("");
+  const pr = await findPreview(SONGS[G.cur]);
+  if (G.phase !== "play") return;
+  if (!pr) { $("#st").textContent = "Für diesen Song gibt's gerade keine Hörprobe – nächster Song …"; setTimeout(() => { if (G.phase === "play") play(); }, 1200); return; }
+  G.art = pr.art;
+  stopAudio(); audio = new Audio(pr.url); audio.volume = 1;
+  audio.onended = () => { $("#vin")?.classList.remove("spin"); $("#eq")?.classList.add("off"); if ($("#pp")) $("#pp").textContent = "▶ Nochmal"; };
+  try { await audio.play(); $("#vin").classList.add("spin"); $("#eq").classList.remove("off"); $("#st").textContent = "♪ Hör gut hin …"; $("#pp").disabled = false; }
+  catch { $("#st").textContent = "Tipp auf ▶, um abzuspielen."; $("#pp").disabled = false; $("#pp").textContent = "▶ Abspielen"; }
+}
+function toggle() {
+  if (!audio) return;
+  if (audio.paused) { if (audio.ended) audio.currentTime = 0; audio.play(); $("#vin").classList.add("spin"); $("#eq").classList.remove("off"); $("#pp").textContent = "⏸ Pause"; }
+  else { audio.pause(); $("#vin").classList.remove("spin"); $("#eq").classList.add("off"); $("#pp").textContent = "▶ Weiter"; }
+}
+function skip() { if (P().tok < 1) return; P().tok--; stopAudio(); beep(500); play(); }
+function place(k) {
+  stopAudio();
+  const p = P(), s = sorted(p), y = SONGS[G.cur][2];
+  const lo = k === 0 ? -Infinity : SONGS[s[k - 1]][2], hi = k === s.length ? Infinity : SONGS[s[k]][2];
+  const ok = y >= lo && y <= hi;
+  if (ok) { p.line.push(G.cur); beep(880, .12); setTimeout(() => beep(1320, .18), 130); } else { beep(200, .4); try { navigator.vibrate && navigator.vibrate(200); } catch {} }
+  G.phase = "reveal"; save();
+  const song = SONGS[G.cur];
+  view(`${topBar("🎵 Hit-Zeitreise")}<div class="box reveal">${G.art ? `<img src="${esc(G.art)}" alt="Cover von ${esc(song[1])}">` : ""}
+    <div class="yr">${song[2]}</div><div style="font-size:22px;font-weight:800;margin-top:6px">${esc(song[1])}</div><div class="note">${esc(song[0])}</div>
+    <div class="verdict ${ok ? "ok" : "no"}">${ok ? "✅ Richtig eingeordnet!" : "❌ Leider falsch"}</div>
+    <p class="note">${ok ? "Die Karte kommt in deinen Zeitstrahl." : "Die Karte ist weg."}</p>
+    <div class="lbl">Hat ${esc(p.n)} Titel <b>und</b> Interpret richtig genannt? Die anderen entscheiden:</div>
+    <div class="btns"><button onclick="bonus(true)">🪙 Ja, Münze!</button><button onclick="bonus(false)">Nein</button></div></div>`);
+}
+function bonus(yes) {
+  const p = P(); if (yes && p.tok < 5) { p.tok++; beep(1200, .1); }
+  if (p.line.length >= G.goal) return end(p);
+  G.turn = (G.turn + 1) % G.players.length; turn();
+}
+function end(w) {
+  G.phase = "end"; save();
+  const conf = Array.from({ length: 40 }, (_, i) => `<i style="position:fixed;top:-20px;left:${Math.random() * 100}%;width:9px;height:14px;border-radius:3px;background:${["#ffd23f", "#ff5d8f", "#38c6ff", "#4ade80", "#a78bfa"][i % 5]};animation:fall ${2 + Math.random() * 2}s ${Math.random()}s linear forwards"></i>`).join("");
+  view(`<style>@keyframes fall{to{transform:translateY(110vh) rotate(600deg)}}</style>${conf}${topBar("🎵 Hit-Zeitreise")}<div class="box reveal"><div style="font-size:70px">🏆</div>
+    <div class="yr" style="font-size:40px">${esc(w.n)} gewinnt!</div><p class="note">${w.line.length} Songs richtig eingeordnet</p>
+    <div class="line" style="text-align:left">${sorted(w).map(songRow).join("")}</div>
+    <button class="go" onclick="setup()">Neues Spiel</button></div>${board()}`);
+}
+setup();
+</script>
+</body>
+</html>

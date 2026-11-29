@@ -99,7 +99,7 @@ table.cmp{width:100%;border-collapse:separate;border-spacing:0 6px;font-weight:6
 @keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.15)}100%{transform:scale(1)}}
 .pop{animation:pop .4s ease-out}
 </style>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Lilita+One&family=Caveat:wght@600;700&display=swap">
 <link rel="stylesheet" href="../theme.css">
 </head>
 <body>
@@ -114,7 +114,17 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const rnd = a => a[Math.floor(Math.random() * a.length)];
 const store = { get(k, d) { try { const v = localStorage.getItem("pz_" + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem("pz_" + k, JSON.stringify(v)); } catch {} } };
-const view = html => { $("#app").innerHTML = html; window.scrollTo(0, 0); };
+const view = html => { $("#app").innerHTML = html; window.scrollTo(0, 0); paint(); };
+/* Spielfarbe füllt im Spiel den ganzen Bildschirm (wie ein eigener Raum pro Spiel) */
+function paint() {
+  const g = S && S.id && typeof game === "function" && game(S.id), b = document.body;
+  b.querySelectorAll(".sparkle").forEach(e => e.remove());
+  if (!g || !g.col) { b.classList.remove("ingame"); return; }
+  const [c1, c2] = g.col.split(",");
+  b.classList.add("ingame"); b.style.setProperty("--g1", `linear-gradient(160deg,${c1},${c2})`); b.style.setProperty("--g2", c2);
+  [[8, 14], [88, 9], [92, 62], [5, 78], [50, 92]].forEach(([x, y], i) => { const s = document.createElement("span"); s.className = "sparkle"; s.textContent = "✦";
+    s.style.cssText = `left:${x}%;top:${y}%;font-size:${12 + i * 4}px;animation-delay:${i * .4}s`; b.appendChild(s); });
+}
 const vib = p => { try { navigator.vibrate && navigator.vibrate(p); } catch {} };
 let ac; function beep(f = 880, d = .07, v = .15) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)();
   const o = ac.createOscillator(), g = ac.createGain(); o.type = "square"; o.frequency.value = f; g.gain.setValueAtTime(v, ac.currentTime);

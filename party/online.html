@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Imposter online</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<meta name="theme-color" content="#0c0a1d">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--txt:#f3f1ff;--mut:#a9a3cc;--gold:#ffd23f;--ok:#4ade80;--bad:#f87171;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;color:var(--txt);min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;padding:12px 16px;background:var(--card2);color:var(--txt);font-weight:700}
+button:disabled{opacity:.4}
+input{font:inherit;padding:12px;border-radius:12px;color:var(--txt);width:100%}
+.wrap{max-width:560px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(28px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}.top h1{flex:1;margin:0;font-size:24px}
+.box{padding:16px;margin-bottom:14px}
+.note{color:var(--mut);font-size:14px;line-height:1.5}
+.go{width:100%;font-size:20px;padding:16px;background:linear-gradient(135deg,var(--gold),#ff9f1c);color:#241a00;margin-top:10px}
+.alt{width:100%;margin-top:10px}
+.lbl{font-size:13px;color:var(--mut);margin:14px 0 6px}
+.code{font-family:"Lilita One",system-ui;font-size:64px;letter-spacing:8px;text-align:center;line-height:1;margin:6px 0}
+.codein{text-align:center;font-size:30px;letter-spacing:8px;text-transform:uppercase;font-weight:800}
+.plist{display:flex;flex-direction:column;gap:6px}
+.pl{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);font-weight:700}
+.pl .dot{width:10px;height:10px;border-radius:50%;background:var(--ok);flex:none}.pl .dot.off{background:#64748b}
+.pl .tag{margin-left:auto;font-size:12px;color:var(--mut);font-weight:600}
+.pl button{padding:4px 10px;font-size:12px;margin-left:6px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}.seg button{flex:1;min-width:48px}
+.packs{display:flex;flex-wrap:wrap;gap:6px}.pack{padding:8px 11px;border-radius:999px;font-size:13px}
+.secret{position:relative;border-radius:28px;min-height:250px;display:grid;place-items:center;text-align:center;padding:24px;background:#fff;color:#9d174d;
+  box-shadow:0 22px 50px rgba(0,0,0,.35);user-select:none;-webkit-user-select:none;touch-action:none}
+.secret.imp{background:linear-gradient(135deg,#e11d48,#4c0519);color:#fff}
+.secret .k{font-size:13px;letter-spacing:.08em;text-transform:uppercase;font-weight:800;opacity:.7}
+.secret .t{font-family:"Lilita One",system-ui;font-size:clamp(34px,10vw,48px);line-height:1.05;margin:6px 0}
+.secret .cover{position:absolute;inset:0;border-radius:28px;display:grid;place-items:center;background:linear-gradient(135deg,#ff5d8f,#9d174d);color:#fff;font-weight:800;font-size:18px;padding:20px;transition:opacity .15s}
+.secret.open .cover{opacity:0}
+.starter{font-family:"Lilita One",system-ui;font-size:26px;text-align:center;margin:14px 0 4px}
+.votes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.votes button{padding:14px 8px;background:rgba(255,255,255,.16);color:#fff;border:2px solid transparent}
+.votes button.on{border-color:#fff;background:rgba(255,255,255,.35)}
+.res li{display:flex;justify-content:space-between;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.14);margin-bottom:6px;font-weight:700}
+.res li.imp{background:#fff;color:#9d174d}
+.res{list-style:none;padding:0;margin:0}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;padding:10px 16px;border-radius:999px;font-weight:700;z-index:20;max-width:90vw;text-align:center}
+.conn{font-size:12px;color:var(--mut);text-align:center;margin-top:10px}
+.hidden{display:none!important}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Lilita+One&family=Caveat:wght@600;700&display=swap">
+<link rel="stylesheet" href="../theme.css">
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script src="words.js"></script>
+<script src="cards.js"></script>
+<script src="spicy.js"></script>
+<script>
+"use strict";
+const SERVER = "wss://bietduell.bietduell-server.workers.dev/room/", TOKEN = "5eVy6tDqE1BjMTOfriTKebvf";
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
+const view = h => { $("#app").innerHTML = h; };
+// eigene Kategorien aus dem Partyspiele-Bereich mitnehmen (nur dieses Handy)
+try { ls.get("pz_custom", []).slice().reverse().forEach(c => WORD_CATS.unshift({ ...c, custom: true })); } catch {}
+
+let me = { pid: ls.get("pz_pid", null), name: "" };
+if (!me.pid) { me.pid = Array.from(crypto.getRandomValues(new Uint8Array(9)), b => "abcdefghijkmnpqrstuvwxyz23456789"[b % 32]).join(""); ls.set("pz_pid", me.pid); }
+try { me.name = localStorage.getItem("pz_me") || ""; } catch {}
+let ws = null, code = "", st = null, card = null, myVote = null, retry = 0, leaving = false, pingT = null;
+let sel = new Set(ls.get("pz_online_sel", WORD_CATS.filter(c => !["schwer", "gefuehle", "spicy"].includes(c.id)).map(c => c.id)));
+
+function toast(m) { const t = document.createElement("div"); t.className = "toast"; t.textContent = m; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); }
+function beep(f = 880, d = .1) { try { const a = beep.ac = beep.ac || new (window.AudioContext || window.webkitAudioContext)(); const o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; g.gain.setValueAtTime(.12, a.currentTime); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + d); o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + d); } catch {} }
+const nameOf = id => (st && st.players.find(p => p.id === id) || {}).name || "?";
+const isHost = () => st && st.host === me.pid;
+function color(on) { document.body.classList.toggle("ingame", on); document.body.style.setProperty("--g1", "linear-gradient(160deg,#ff5d8f,#9d174d)"); document.body.style.setProperty("--g2", "#9d174d"); }
+
+/* ===== Start ===== */
+function start() {
+  color(false); leaving = false;
+  const pre = (new URLSearchParams(location.search).get("raum") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+  view(`<div class="top"><a class="back" href="./">←</a><h1>📱 Imposter online</h1></div>
+    <div class="box"><p class="note" style="margin-top:0">Jede:r spielt am <b>eigenen Handy</b>: Alle sehen ihr Wort für sich, niemand muss das Handy weitergeben – und am Ende stimmt ihr geheim ab, wer der Imposter ist.</p>
+      <div class="lbl">Dein Name</div><input id="nm" maxlength="16" value="${esc(me.name)}" placeholder="z. B. Semjon" autocomplete="given-name">
+      ${pre ? `<div class="lbl">Raumcode</div><div class="code">${esc(pre)}</div><button class="go" onclick="join('${pre}')">Beitreten 🚪</button>`
+      : `<button class="go" onclick="create()">🎮 Neuen Raum erstellen</button>
+      <div class="lbl">… oder einem Raum beitreten</div><div style="display:flex;gap:8px"><input id="cd" class="codein" maxlength="8" placeholder="CODE" autocomplete="off"><button onclick="join($('#cd').value)">Los</button></div>`}
+    </div>
+    <p class="note">So geht's: Eine Person erstellt den Raum und schickt den Link oder Code in die Gruppe. Alle anderen treten bei. Ihr braucht mindestens 3 Personen und Internet.</p>`);
+}
+function saveName() { const n = ($("#nm") || {}).value?.trim(); if (!n) { toast("Bitte gib deinen Namen ein."); return false; } me.name = n; try { localStorage.setItem("pz_me", n); } catch {} return true; }
+function create() { if (!saveName()) return; const A = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; join(Array.from(crypto.getRandomValues(new Uint8Array(4)), b => A[b % 32]).join(""), true); }
+function join(c, fresh) {
+  if (!fresh && !saveName()) return;
+  code = String(c || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+  if (code.length < 4) { toast("Der Code hat 4 Zeichen."); return; }
+  history.replaceState(null, "", "?raum=" + code); connect();
+  view(`<div class="top"><button class="back" onclick="leave()">✕</button><h1>Raum ${esc(code)}</h1></div><div class="box"><p class="note">Verbinde …</p></div>`);
+}
+
+/* ===== Verbindung (mit automatischem Wiederverbinden) ===== */
+function connect() {
+  try { ws && ws.close(); } catch {}
+  ws = new WebSocket(SERVER + code + "?t=" + TOKEN);
+  ws.onopen = () => { retry = 0; ws.send(JSON.stringify({ t: "join", pid: me.pid, name: me.name })); clearInterval(pingT); pingT = setInterval(() => send({ t: "ping" }), 25000); render(); };
+  ws.onmessage = e => { let m; try { m = JSON.parse(e.data); } catch { return; }
+    if (m.t === "state") { const old = st; st = m; if (old && old.round !== m.round) { myVote = null; card = null; } if (m.phase === "lobby") { card = null; myVote = null; } render(old); }
+    else if (m.t === "card") { if (!card || card.round !== m.round) beep(660); card = m; render(); }
+    else if (m.t === "error") { toast(m.msg); if (m.retry) setTimeout(() => { if (!leaving) send({ t: "join", pid: me.pid, name: me.name }); }, 4000); }
+    else if (m.t === "kicked") { leaving = true; toast("Du wurdest aus dem Raum entfernt."); setTimeout(start, 800); } };
+  ws.onclose = () => { clearInterval(pingT); if (leaving) return; retry++; render(); setTimeout(() => { if (!leaving) connect(); }, Math.min(8000, 600 * retry)); };
+}
+const send = m => { try { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); } catch {} };
+function leave() { if (!confirm("Raum verlassen?")) return; leaving = true; send({ t: "leave" }); try { ws.close(); } catch {} st = null; card = null; code = ""; history.replaceState(null, "", location.pathname); start(); }
+
+/* ===== Anzeige ===== */
+const connLine = () => `<div class="conn">${ws && ws.readyState === 1 ? "🟢 verbunden" : "🟠 verbinde neu …"} · Raum ${esc(code)}</div>`;
+function render(old) {
+  if (!st) return;
+  const top = `<div class="top"><button class="back" onclick="leave()">✕</button><h1>🕵️ Imposter online</h1></div>`;
+  if (st.phase === "lobby") return color(false), view(top + lobby() + connLine());
+  color(true);
+  if (st.phase === "play") view(top + play() + connLine());
+  else view(top + reveal() + connLine());
+  bindSecret();
+  if (st.phase === "reveal" && old && old.phase !== "reveal") { beep(520, .2); setTimeout(() => beep(780, .25), 160); }
+}
+function lobby() {
+  const host = isHost(), n = st.players.length, link = location.origin + location.pathname + "?raum=" + code;
+  const impOpts = [1, 2, 3, 4, 5].filter(v => v <= Math.max(1, Math.floor((n - 1) / 2)));
+  return `<div class="box" style="text-align:center"><div class="note" style="margin:0">Raumcode</div><div class="code">${esc(code)}</div>
+      <button class="alt" onclick="share('${link}')">📨 Einladung schicken</button></div>
+    <div class="box"><div class="lbl" style="margin-top:0">Im Raum (${n})</div><div class="plist">${st.players.map(p => `<div class="pl"><span class="dot ${p.online ? "" : "off"}"></span>${esc(p.name)}${p.id === me.pid ? " (du)" : ""}
+      <span class="tag">${p.id === st.host ? "👑 Spielleitung" : ""}</span>${host && p.id !== me.pid ? `<button onclick="kick('${p.id}')" aria-label="${esc(p.name)} entfernen">✕</button>` : ""}</div>`).join("")}</div></div>
+    ${host ? `<div class="box"><div class="lbl" style="margin-top:0">Anzahl Imposter</div><div class="seg">${[...impOpts, "rnd"].map(v => `<button class="${st.opts.imp === v ? "on" : ""}" onclick="opts('${v}',${st.opts.hint})">${v === "rnd" ? "🎲 Geheim" : v}</button>`).join("")}</div>
+      <div class="lbl">Hinweis für Imposter</div><div class="seg"><button class="${st.opts.hint ? "on" : ""}" onclick="opts('${st.opts.imp}',true)">Mit Hinweis</button><button class="${!st.opts.hint ? "on" : ""}" onclick="opts('${st.opts.imp}',false)">Ohne</button></div>
+      <div class="lbl">Kategorien</div><div class="packs">${WORD_CATS.map(c => `<button class="pack ${sel.has(c.id) ? "sel" : ""}" onclick="togglePack('${c.id}',this)">${c.emoji} ${esc(c.name)}</button>`).join("")}</div>
+      <button class="go" ${n < 3 ? "disabled" : ""} onclick="startRound()">${n < 3 ? `Warte auf mindestens 3 Personen (${n}/3)` : "Runde starten 🚀"}</button></div>`
+    : `<div class="box"><p class="note" style="margin:0;text-align:center">⏳ Warte, bis <b>${esc(nameOf(st.host))}</b> die Runde startet …</p></div>`}`;
+}
+function play() {
+  const c = card || {}, voted = (st.voted || []).length;
+  const secret = c.spectator ? `<div class="secret"><div><div class="t">Du schaust zu 👀</div><div class="note" style="color:#6b6390">Du bist erst nach dieser Runde dabei.</div></div></div>`
+    : `<div class="secret ${c.imp ? "imp" : ""}" id="sec"><div><div class="k">${esc(c.cat || "")}</div>
+      ${c.imp ? `<div class="t">Du bist der IMPOSTER 🤫</div>${c.hint ? `<div>Hinweis: <b>${esc(c.hint)}</b></div>` : ""}` : `<div class="t">${esc(c.word || "…")}</div><div>Nicht verraten!</div>`}
+      ${c.nImp == null ? `<div style="margin-top:6px;opacity:.8">Wie viele Imposter es gibt, bleibt geheim 😈</div>` : c.nImp > 1 ? `<div style="margin-top:6px;opacity:.8">Es gibt ${c.nImp} Imposter.</div>` : ""}</div>
+      <div class="cover">👆 Gedrückt halten,<br>um deine Karte zu sehen</div></div>`;
+  return `${secret}<div class="starter">${esc(nameOf(st.starter))} beginnt!</div>
+    <p class="note" style="text-align:center;margin-top:0">Reihum sagt jede:r ein Wort zum Begriff. Danach stimmt geheim ab:</p>
+    <div class="box"><div class="lbl" style="margin-top:0;color:#fff">Wer ist der Imposter? (${voted}/${st.players.length} abgestimmt)</div>
+    <div class="votes">${st.players.filter(p => p.id !== me.pid).map(p => `<button class="${myVote === p.id ? "on" : ""}" onclick="vote('${p.id}')">${esc(p.name)}</button>`).join("")}
+      <button class="${myVote === "none" ? "on" : ""}" onclick="vote('none')">😈 Keiner</button></div>
+    ${isHost() ? `<button class="alt" onclick="if(confirm('Jetzt auflösen, auch wenn noch nicht alle abgestimmt haben?'))send({t:'reveal'})">🔍 Jetzt auflösen</button>` : ""}</div>`;
+}
+function reveal() {
+  const r = st.result, tally = {}; Object.values(r.votes || {}).forEach(v => tally[v] = (tally[v] || 0) + 1);
+  const most = Math.max(0, ...Object.values(tally)), caught = r.imps.length ? r.imps.some(i => tally[i] === most && most > 0) : tally.none === most;
+  return `<div class="secret imp"><div><div class="k">${r.imps.length === 0 ? "Überraschung!" : r.imps.length > 1 ? "Die Imposter waren" : "Der Imposter war"}</div>
+      <div class="t">${r.imps.length ? r.imps.map(i => esc(nameOf(i))).join(" & ") : "KEINER 😈"}</div><div>Das Wort war: <b>${esc(r.word)}</b></div></div></div>
+    <div class="starter">${caught ? "🎉 Erwischt!" : "🕵️ Der Imposter gewinnt!"}</div>
+    ${caught && r.imps.length ? `<p class="note" style="text-align:center;margin-top:0">Der Imposter darf noch das Wort raten – stimmt's, gewinnt er trotzdem!</p>` : ""}
+    <div class="box"><div class="lbl" style="margin-top:0;color:#fff">Stimmen</div><ul class="res">${[...st.players.map(p => p.id), "none"].filter(id => tally[id] || r.imps.includes(id)).sort((a, b) => (tally[b] || 0) - (tally[a] || 0))
+      .map(id => `<li class="${r.imps.includes(id) ? "imp" : ""}"><span>${id === "none" ? "😈 Keiner" : esc(nameOf(id))}${r.imps.includes(id) ? " 🕵️" : ""}</span><span>${tally[id] || 0}</span></li>`).join("")}</ul>
+    ${isHost() ? `<button class="go" onclick="startRound()">Nächste Runde 🔁</button><button class="alt" onclick="send({t:'lobby'})">Zurück zur Lobby</button>` : `<p class="note" style="text-align:center">⏳ ${esc(nameOf(st.host))} startet gleich die nächste Runde …</p>`}</div>`;
+}
+function bindSecret() {
+  const s = $("#sec"); if (!s) return;
+  const on = e => { e.preventDefault(); s.classList.add("open"); }, off = () => s.classList.remove("open");
+  s.addEventListener("pointerdown", on); ["pointerup", "pointerleave", "pointercancel"].forEach(ev => s.addEventListener(ev, off));
+  s.addEventListener("contextmenu", e => e.preventDefault());
+}
+
+/* ===== Aktionen ===== */
+function opts(imp, hint) { send({ t: "opts", imp: imp === "rnd" ? "rnd" : +imp, hint }); }
+function togglePack(id, el) { sel.has(id) ? sel.delete(id) : sel.add(id); el.classList.toggle("sel"); ls.set("pz_online_sel", [...sel]); }
+function startRound() {
+  const used = new Set(ls.get("pz_online_used", []));
+  let pool = WORD_CATS.filter(c => sel.has(c.id)).flatMap(c => c.words.map(w => ({ w: w[0], h: w[1] || "", cat: c.name })));
+  if (!pool.length) { toast("Wähl mindestens eine Kategorie."); return; }
+  let fresh = pool.filter(x => !used.has(x.w)); if (fresh.length < 5) { used.clear(); fresh = pool; }
+  const cands = shuffle(fresh).slice(0, 40); cands.forEach(c => used.add(c.w)); ls.set("pz_online_used", [...used].slice(-3000));
+  myVote = null; send({ t: "start", cands });
+}
+function vote(id) { myVote = id; send({ t: "vote", target: id }); beep(900, .06); render(); }
+function kick(id) { if (confirm(`${nameOf(id)} aus dem Raum entfernen?`)) send({ t: "kick", target: id }); }
+async function share(link) {
+  const text = `Komm in meinen Imposter-Raum! Code: ${code}`;
+  try { if (navigator.share) { await navigator.share({ title: "Imposter online", text, url: link }); return; } } catch { return; }
+  try { await navigator.clipboard.writeText(link); toast("Link kopiert – schick ihn in die Gruppe!"); } catch { prompt("Link kopieren:", link); }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && code && !leaving && (!ws || ws.readyState > 1)) connect(); });
+
+const pre = new URLSearchParams(location.search).get("raum");
+if (pre && me.name) join(pre); else start();
+</script>
+</body>
+</html>

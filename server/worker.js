@@ -11,6 +11,8 @@
      POST /edit           -> Bild bearbeiten (multipart: image, prompt, model, seed)
      POST /judge          -> KI-Schiedsrichter (JSON wie /v1/chat/completions)            */
 
+export { Room } from "./room.js";
+
 const API = "https://gen.pollinations.ai";
 const ALLOWED_ORIGINS = ["https://semjon11.github.io", "http://localhost:8765", "http://localhost:8766"];
 // Nur Gratis-Modelle über Cloudflare Workers AI (tägliches Gratis-Kontingent, auf dem Free-Plan nie kostenpflichtig)
@@ -40,7 +42,7 @@ async function cfError(e, h, env) {
   const msg = String(e && e.message || e);
   if (/neuron|limit|quota|exceed|4006|capacity/i.test(msg)) {
     if (env) await env.LIMITS.put(`cfleer:${utcDay()}`, "1", { expirationTtl: 60 * 60 * 48 });
-    return json({ error: "Das Gratis-Kontingent für heute ist aufgebraucht – morgen geht's weiter!", limit: true }, 429, h);
+    return json({ error: "Das Gratis-Kontingent für heute ist aufgebraucht – morgen geht's weiter!", limit: true, detail: msg.slice(0, 300) }, 429, h);
   }
   return json({ error: "Bild-KI-Fehler: " + msg.slice(0, 200) }, 502, h);
 }
@@ -81,6 +83,13 @@ export default {
     const url = new URL(req.url);
 
     if (!ALLOWED_ORIGINS.includes(origin)) return json({ error: "Nur aus der Bietduell-App erlaubt." }, 403, h);
+
+    // Live-Räume für Spiele auf mehreren Handys: /room/CODE?t=APP_TOKEN (WebSocket kann keine eigenen Header senden)
+    const rm = url.pathname.match(/^\/room\/([A-Z0-9]{4,8})$/);
+    if (rm) {
+      if (!same(url.searchParams.get("t") || "", env.APP_TOKEN || "")) return json({ error: "Ungültige App-Version." }, 401, h);
+      return env.ROOMS.get(env.ROOMS.idFromName(rm[1])).fetch(req);
+    }
     if (!same(req.headers.get("X-Spiel-Passwort") || "", env.APP_TOKEN || "")) return json({ error: "Ungültige App-Version. Bitte App neu laden." }, 401, h);
 
     const maxImg = parseInt(env.MAX_IMAGES_PER_DAY) || 230, maxJudge = parseInt(env.MAX_JUDGE_PER_DAY) || 30;

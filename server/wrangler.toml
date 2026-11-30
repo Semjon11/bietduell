@@ -7,6 +7,15 @@ compatibility_date = "2025-06-01"
 binding = "LIMITS"
 id = "8dda02d1fb2b4676b405343fc13b4daa"
 
+# Live-Räume für Spiele auf mehreren Handys
+[[durable_objects.bindings]]
+name = "ROOMS"
+class_name = "Room"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Room"]
+
 # Cloudflare Workers AI (Gratis-Kontingent)
 [ai]
 binding = "AI"
